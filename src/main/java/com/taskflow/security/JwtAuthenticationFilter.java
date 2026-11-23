@@ -56,23 +56,32 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 UserDetails userDetails =
                         userDetailsService.loadUserByUsername(email);
 
-                if (userDetails instanceof CustomUserDetails customUserDetails
-                        && jwtService.isTokenValid(jwt, customUserDetails)) {
+                if (userDetails instanceof CustomUserDetails customUserDetails) {
 
-                    UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(
-                                    userDetails,
-                                    null,
-                                    userDetails.getAuthorities()
-                            );
+                    boolean accountIsActive =
+                            customUserDetails.isEnabled()
+                            && customUserDetails.isAccountNonExpired()
+                            && customUserDetails.isAccountNonLocked()
+                            && customUserDetails.isCredentialsNonExpired();
 
-                    authentication.setDetails(
-                            new WebAuthenticationDetailsSource()
-                                    .buildDetails(request)
-                    );
+                    if (accountIsActive
+                            && jwtService.isTokenValid(jwt, customUserDetails)) {
 
-                    SecurityContextHolder.getContext()
-                            .setAuthentication(authentication);
+                        UsernamePasswordAuthenticationToken authentication =
+                                new UsernamePasswordAuthenticationToken(
+                                        customUserDetails,
+                                        null,
+                                        customUserDetails.getAuthorities()
+                                );
+
+                        authentication.setDetails(
+                                new WebAuthenticationDetailsSource()
+                                        .buildDetails(request)
+                        );
+
+                        SecurityContextHolder.getContext()
+                                .setAuthentication(authentication);
+                    }
                 }
             }
 

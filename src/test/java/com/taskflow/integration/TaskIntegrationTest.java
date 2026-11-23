@@ -1,14 +1,17 @@
 
 package com.taskflow.integration;
 
-import com.jayway.jsonpath.JsonPath;
-import com.taskflow.entity.Task;
-import com.taskflow.repository.TaskRepository;
-import com.taskflow.repository.UserRepository;
+import java.nio.charset.StandardCharsets;
+import java.util.Date;
 
+import javax.crypto.SecretKey;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -17,14 +20,23 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import org.testcontainers.mysql.MySQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
-import static org.junit.jupiter.api.Assertions.*;
+import com.jayway.jsonpath.JsonPath;
+import com.taskflow.entity.Task;
+import com.taskflow.repository.TaskRepository;
+import com.taskflow.repository.UserRepository;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
 
 @SpringBootTest(properties = {
         "spring.jpa.hibernate.ddl-auto=create-drop",
@@ -101,6 +113,9 @@ class TaskIntegrationTest {
     private static final String PASSWORD =
             "Password123";
 
+    private static final String TEST_JWT_SECRET =
+            "VGhpc0lzQVN1ZmZpY2llbnRseUxvbmdUZXN0U2VjcmV0S2V5Rm9ySldU";
+
     record TestUser(Long id, String token) {
     }
 
@@ -116,6 +131,45 @@ class TaskIntegrationTest {
 
         // Delete users after all dependent tasks are removed.
         userRepository.deleteAll();
+    }
+
+    // ==========================================
+    // JWT TEST HELPERS
+    // ==========================================
+
+    private String generateExpiredToken(String email) {
+
+        SecretKey testSigningKey = Keys.hmacShaKeyFor(
+                Decoders.BASE64.decode(TEST_JWT_SECRET)
+        );
+
+        Date now = new Date();
+
+        return Jwts.builder()
+                .subject(email)
+                .issuedAt(new Date(now.getTime() - 120000))
+                .expiration(new Date(now.getTime() - 60000))
+                .signWith(testSigningKey)
+                .compact();
+    }
+
+    private String generateTokenWithWrongSignature(String email) {
+
+        // This key is deliberately different from the application's
+        // test signing key. It is used only to test signature rejection.
+        SecretKey wrongSigningKey = Keys.hmacShaKeyFor(
+                "DifferentTestSigningKeyForJWTVerification123456"
+                        .getBytes(StandardCharsets.UTF_8)
+        );
+
+        Date now = new Date();
+
+        return Jwts.builder()
+                .subject(email)
+                .issuedAt(now)
+                .expiration(new Date(now.getTime() + 60000))
+                .signWith(wrongSigningKey)
+                .compact();
     }
 
     // ==========================================
@@ -649,6 +703,51 @@ class TaskIntegrationTest {
             throws Exception {
 
         mockMvc.perform(get("/api/tasks"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    // ==========================================
+    // TEST 13: EXPIRED JWT
+    // ==========================================
+
+    @Test
+    void getTasks_withExpiredToken_shouldReturnUnauthorized()
+            throws Exception {
+
+        TestUser user = createUserA();
+
+        String expiredToken = generateExpiredToken(USER_A_EMAIL);
+
+        mockMvc.perform(
+                get("/api/tasks")
+                        .header(
+                                "Authorization",
+                                "Bearer " + expiredToken
+                        )
+        )
+                .andExpect(status().isUnauthorized());
+    }
+
+    // ==========================================
+    // TEST 14: INVALID JWT SIGNATURE
+    // ==========================================
+
+    @Test
+    void getTasks_withInvalidSignature_shouldReturnUnauthorized()
+            throws Exception {
+
+        TestUser user = createUserA();
+
+        String invalidSignatureToken =
+                generateTokenWithWrongSignature(USER_A_EMAIL);
+
+        mockMvc.perform(
+                get("/api/tasks")
+                        .header(
+                                "Authorization",
+                                "Bearer " + invalidSignatureToken
+                        )
+        )
                 .andExpect(status().isUnauthorized());
     }
 }
