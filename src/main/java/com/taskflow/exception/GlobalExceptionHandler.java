@@ -1,4 +1,6 @@
+
 package com.taskflow.exception;
+
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -46,17 +48,19 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.BAD_REQUEST)
                 .body(response);
     }
-    @ExceptionHandler(AuthenticationException.class)
-public ResponseEntity<ApiResponse<Object>> handleAuthenticationException(
-        AuthenticationException ex) {
 
-    return ResponseEntity
-            .status(HttpStatus.UNAUTHORIZED)
-            .body(ApiResponse.error(
-                    "Invalid email or password",
-                    null
-            ));
-}
+    // AUTHENTICATION ERRORS
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiResponse<Object>> handleAuthenticationException(
+            AuthenticationException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(ApiResponse.error(
+                        "Invalid email or password",
+                        null
+                ));
+    }
 
     // RESPONSE STATUS EXCEPTIONS
     @ExceptionHandler(ResponseStatusException.class)
@@ -123,6 +127,16 @@ public ResponseEntity<ApiResponse<Object>> handleAuthenticationException(
                 .body(response);
     }
 
+    // ILLEGAL ARGUMENT ERRORS
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiResponse<Object>> handleIllegalArgument(
+            IllegalArgumentException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ApiResponse.error(ex.getMessage(), null));
+    }
+
     // UNEXPECTED SERVER ERRORS
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Object>> handleUnexpectedException(
@@ -139,11 +153,4 @@ public ResponseEntity<ApiResponse<Object>> handleAuthenticationException(
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(response);
     }
-    @ExceptionHandler(IllegalArgumentException.class)
-public ResponseEntity<ApiResponse<Object>> handleIllegalArgument(
-        IllegalArgumentException ex) {
-
-    return ResponseEntity.status(HttpStatus.CONFLICT)
-            .body(ApiResponse.error(ex.getMessage(), null));
-}
 }
