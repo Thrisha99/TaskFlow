@@ -16,6 +16,7 @@ import com.taskflow.repository.UserRepository;
 public class PasswordService {
 
     private final UserRepository userRepository;
+
     private final PasswordEncoder passwordEncoder;
 
     public PasswordService(
@@ -34,29 +35,38 @@ public class PasswordService {
             ChangePasswordRequest request
     ) {
 
-        // FIND CURRENT USER
-        User user = userRepository.findByEmail(email)
+        // FIND AND LOCK USER
+        User user = userRepository
+
+                .findByEmailForPasswordUpdate(email)
+
                 .orElseThrow(() ->
                         new ResponseStatusException(
+
                                 HttpStatus.UNAUTHORIZED,
+
                                 "Authenticated user not found"
                         )
                 );
 
-        // CHECK ACCOUNT STATUS
+        // VERIFY ACCOUNT STATUS
         if (!user.isEnabled()) {
 
             throw new ResponseStatusException(
+
                     HttpStatus.UNAUTHORIZED,
+
                     "Account is disabled"
             );
         }
 
-        String currentPassword = request.currentPassword();
+        String currentPassword =
+                request.currentPassword();
 
-        String newPassword = request.newPassword();
+        String newPassword =
+                request.newPassword();
 
-        // VALIDATE BCRYPT BYTE LIMIT
+        // VALIDATE BCRYPT BYTE LENGTH
         validatePasswordBytes(
                 currentPassword,
                 "Current password"
@@ -69,24 +79,34 @@ public class PasswordService {
 
         // VERIFY CURRENT PASSWORD
         if (!passwordEncoder.matches(
+
                 currentPassword,
+
                 user.getPassword()
+
         )) {
 
             throw new ResponseStatusException(
+
                     HttpStatus.BAD_REQUEST,
+
                     "Current password is incorrect"
             );
         }
 
-        // PREVENT REUSING CURRENT PASSWORD
+        // PREVENT PASSWORD REUSE
         if (passwordEncoder.matches(
+
                 newPassword,
+
                 user.getPassword()
+
         )) {
 
             throw new ResponseStatusException(
+
                     HttpStatus.BAD_REQUEST,
+
                     "New password must be different from current password"
             );
         }
@@ -95,10 +115,15 @@ public class PasswordService {
         String encodedPassword =
                 passwordEncoder.encode(newPassword);
 
-        // UPDATE USER PASSWORD
+        // UPDATE PASSWORD
         user.setPassword(encodedPassword);
 
-        // SAVE TO DATABASE
+        // INCREMENT TOKEN VERSION
+        user.setTokenVersion(
+                user.getTokenVersion() + 1
+        );
+
+        // SAVE PASSWORD AND TOKEN VERSION
         userRepository.save(user);
     }
 
@@ -109,14 +134,19 @@ public class PasswordService {
     ) {
 
         int byteLength = password
+
                 .getBytes(StandardCharsets.UTF_8)
+
                 .length;
 
         if (byteLength > 72) {
 
             throw new ResponseStatusException(
+
                     HttpStatus.BAD_REQUEST,
-                    fieldName + " must not exceed 72 UTF-8 bytes"
+
+                    fieldName +
+                    " must not exceed 72 UTF-8 bytes"
             );
         }
     }

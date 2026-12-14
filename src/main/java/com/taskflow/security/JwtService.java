@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -29,43 +30,113 @@ public class JwtService {
         this.jwtExpiration = jwtExpiration;
     }
 
-    // Generate JWT
-    public String generateToken(CustomUserDetails userDetails) {
+    // GENERATE JWT
+    public String generateToken(
+            CustomUserDetails userDetails
+    ) {
 
         Date now = new Date();
 
         return Jwts.builder()
+
                 .subject(userDetails.getUsername())
+
                 .claim("userId", userDetails.getId())
+
+                .claim(
+                        "tokenVersion",
+                        userDetails.getTokenVersion()
+                )
+
                 .issuedAt(now)
-                .expiration(new Date(now.getTime() + jwtExpiration))
+
+                .expiration(
+                        new Date(
+                                now.getTime() + jwtExpiration
+                        )
+                )
+
                 .signWith(signingKey)
+
                 .compact();
     }
 
-    // Extract email from JWT
+    // EXTRACT EMAIL FROM JWT
     public String extractUsername(String token) {
 
         return extractAllClaims(token).getSubject();
     }
 
-    // Validate JWT
+    // VALIDATE JWT
     public boolean isTokenValid(
             String token,
-            CustomUserDetails userDetails) {
+            CustomUserDetails userDetails
+    ) {
 
-        String username = extractUsername(token);
+        try {
 
-        return username.equals(userDetails.getUsername());
+            Claims claims = extractAllClaims(token);
+
+            String username = claims.getSubject();
+
+            Long userId = claims.get(
+                    "userId",
+                    Long.class
+            );
+
+            Long tokenVersion = claims.get(
+                    "tokenVersion",
+                    Long.class
+            );
+
+            Date expiration = claims.getExpiration();
+
+            return username != null
+
+                    && username.equals(
+                            userDetails.getUsername()
+                    )
+
+                    && userId != null
+
+                    && userId.equals(
+                            userDetails.getId()
+                    )
+
+                    && tokenVersion != null
+
+                    && tokenVersion.longValue()
+                            == userDetails.getTokenVersion()
+
+                    && expiration != null
+
+                    && expiration.after(new Date())
+
+                    && userDetails.isEnabled()
+
+                    && userDetails.isAccountNonExpired()
+
+                    && userDetails.isAccountNonLocked()
+
+                    && userDetails.isCredentialsNonExpired();
+
+        } catch (JwtException | IllegalArgumentException exception) {
+
+            return false;
+        }
     }
 
-    // Extract JWT claims after signature verification
+    // EXTRACT CLAIMS AFTER SIGNATURE VERIFICATION
     private Claims extractAllClaims(String token) {
 
         return Jwts.parser()
+
                 .verifyWith(signingKey)
+
                 .build()
+
                 .parseSignedClaims(token)
+
                 .getPayload();
     }
 }

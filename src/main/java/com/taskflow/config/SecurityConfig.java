@@ -1,8 +1,10 @@
-
 package com.taskflow.config;
 
+import java.util.Arrays;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
@@ -27,15 +29,30 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
+    @Value("${taskflow.cors.allowed-origins:http://localhost:5173}")
+    private String allowedOrigins;
+
+    @Value("${springdoc.api-docs.enabled:true}")
+    private boolean apiDocsEnabled;
+
+    @Value("${springdoc.swagger-ui.enabled:true}")
+    private boolean swaggerUiEnabled;
+
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter) {
+
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
+    // PASSWORD HASHING
+
     @Bean
     public PasswordEncoder passwordEncoder() {
+
         return new BCryptPasswordEncoder();
     }
+
+    // AUTHENTICATION MANAGER
 
     @Bean
     public AuthenticationManager authenticationManager(
@@ -45,15 +62,46 @@ public class SecurityConfig {
         return configuration.getAuthenticationManager();
     }
 
-    // Configure communication between React and Spring Boot.
+    // PREVENT DUPLICATE FILTER REGISTRATION
+
+    @Bean
+    public FilterRegistrationBean<JwtAuthenticationFilter>
+            jwtFilterRegistration() {
+
+        FilterRegistrationBean<JwtAuthenticationFilter>
+                registration = new FilterRegistrationBean<>(
+                        jwtAuthenticationFilter
+                );
+
+        registration.setEnabled(false);
+
+        return registration;
+    }
+
+    // ENVIRONMENT-BASED CORS CONFIGURATION
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
-        CorsConfiguration configuration = new CorsConfiguration();
+        List<String> origins = Arrays.stream(
+                    allowedOrigins.split(",")
+                )
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty())
+                .distinct()
+                .toList();
 
-        configuration.setAllowedOrigins(
-                List.of("http://localhost:5173")
-        );
+        if (origins.contains("*")) {
+
+            throw new IllegalStateException(
+                    "Wildcard CORS origins are not allowed"
+            );
+        }
+
+        CorsConfiguration configuration =
+                new CorsConfiguration();
+
+        configuration.setAllowedOrigins(origins);
 
         configuration.setAllowedMethods(
                 List.of(
@@ -80,50 +128,102 @@ public class SecurityConfig {
 
         configuration.setAllowCredentials(false);
 
+        configuration.setMaxAge(3600L);
+
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();
 
-        source.registerCorsConfiguration("/**", configuration);
+        source.registerCorsConfiguration(
+                "/**",
+                configuration
+        );
 
         return source;
     }
 
+    // SECURITY FILTER CHAIN
+
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http)
             throws Exception {
 
         http
+
             .csrf(csrf -> csrf.disable())
 
-            // Enable the CORS configuration above.
             .cors(cors -> cors.configurationSource(
                     corsConfigurationSource()
             ))
 
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
-                    "/api/auth/register",
-                    "/api/auth/register/mobile",
-                    "/api/auth/login",
-                    "/swagger-ui/**",
-                    "/v3/api-docs/**"
-                ).permitAll()
-                .anyRequest().authenticated()
-            )
+            .authorizeHttpRequests(auth -> {
+
+                // PUBLIC AUTHENTICATION ENDPOINTS
+
+                auth.requestMatchers(
+                        "/api/auth/register",
+                        "/api/auth/register/mobile",
+                        "/api/auth/login"
+                ).permitAll();
+
+                // OPENAPI ACCESS
+
+                if (apiDocsEnabled) {
+
+                    auth.requestMatchers(
+                            "/v3/api-docs",
+                            "/v3/api-docs/**",
+                            "/v3/api-docs.yaml"
+                    ).permitAll();
+
+                } else {
+
+                    auth.requestMatchers(
+                            "/v3/api-docs",
+                            "/v3/api-docs/**",
+                            "/v3/api-docs.yaml"
+                    ).denyAll();
+                }
+
+                // SWAGGER UI ACCESS
+
+                if (swaggerUiEnabled) {
+
+                    auth.requestMatchers(
+                            "/swagger-ui.html",
+                            "/swagger-ui/**"
+                    ).permitAll();
+
+                } else {
+
+                    auth.requestMatchers(
+                            "/swagger-ui.html",
+                            "/swagger-ui/**"
+                    ).denyAll();
+                }
+
+                // ALL OTHER ENDPOINTS REQUIRE JWT
+
+                auth.anyRequest().authenticated();
+            })
 
             .exceptionHandling(exception -> exception
-                .authenticationEntryPoint(
-                    new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)
-                )
+                    .authenticationEntryPoint(
+                            new HttpStatusEntryPoint(
+                                    HttpStatus.UNAUTHORIZED
+                            )
+                    )
             )
 
             .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                    .sessionCreationPolicy(
+                            SessionCreationPolicy.STATELESS
+                    )
             )
 
             .addFilterBefore(
-                jwtAuthenticationFilter,
-                UsernamePasswordAuthenticationFilter.class
+                    jwtAuthenticationFilter,
+                    UsernamePasswordAuthenticationFilter.class
             );
 
         return http.build();

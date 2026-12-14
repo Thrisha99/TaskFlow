@@ -1,0 +1,545 @@
+/* ========================================
+   GLOBAL THEME WRAPPER
+======================================== */
+
+.theme-shell {
+    min-height: 100vh;
+    background-color: var(--background);
+    color: var(--text-primary);
+    color-scheme: light;
+}
+
+/* Reserve space for the floating theme button. */
+
+.theme-shell .main-content {
+    padding-bottom: 100px;
+}
+
+.theme-shell .auth-page {
+    padding-bottom: 95px;
+}
+
+/* ========================================
+   THEME SWITCHER
+======================================== */
+
+.theme-toggle {
+    position: fixed;
+    right: 24px;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    z-index: 1000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 13px 19px;
+
+    background-color: var(--surface);
+    color: var(--primary);
+
+    border: 1px solid var(--border);
+    border-radius: 50px;
+
+    font-size: 13px;
+    font-weight: 650;
+
+    cursor: pointer;
+
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+
+    transition: background-color 0.2s,
+                color 0.2s,
+                transform 0.2s;
+}
+
+.theme-toggle:hover {
+    transform: translateY(-3px);
+}
+
+.theme-toggle:focus-visible {
+    outline: 3px solid #a99bff;
+    outline-offset: 3px;
+}
+
+.theme-toggle svg {
+    flex-shrink: 0;
+}
+
+/* ========================================
+   DARK MODE VARIABLES
+======================================== */
+
+.theme-shell[data-theme="dark"] {
+    color-scheme: dark;
+
+    --primary: #6254d9;
+    --primary-hover: #5142c4;
+    --primary-light: #30294e;
+
+    --background: #101321;
+    --surface: #1b2031;
+    --sidebar: #141728;
+
+    --text-primary: #f1f3fa;
+    --text-secondary: #aab2c8;
+
+    --border: #30374c;
+
+    --success: #34c98e;
+    --warning: #eeb355;
+    --danger: #f87171;
+    --info: #82aaff;
+
+    --accent-text: #b6acff;
+    --input-background: #151929;
+    --hover-background: #292e43;
+    --track-background: #30374c;
+
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
+}
+
+/* ========================================
+   DARK MODE THEME BUTTON
+======================================== */
+
+.theme-shell[data-theme="dark"] .theme-toggle {
+    background-color: #292e43;
+    color: #f1f3fa;
+    border-color: #404860;
+}
+
+.theme-shell[data-theme="dark"] .theme-toggle svg {
+    color: #fbbf24;
+}
+
+/* ========================================
+   SIDEBAR
+======================================== */
+
+.theme-shell[data-theme="dark"] .sidebar {
+    border-right: 1px solid var(--border);
+}
+
+.theme-shell[data-theme="dark"] .sidebar .nav-button {
+    color: #b7bfd4;
+}
+
+.theme-shell[data-theme="dark"] .sidebar .nav-button.active {
+    background-color: var(--primary);
+    color: white;
+}
+
+.theme-shell[data-theme="dark"] .sidebar .nav-button:hover:not(:disabled):not(.active) {
+    background-color: var(--hover-background);
+    color: white;
+}
+
+/* ========================================
+   STATISTICS CARDS
+======================================== */
+
+.theme-shell[data-theme="dark"] .stat-card {
+    background-color: var(--surface);
+    border-color: var(--border);
+}
+
+.theme-shell[data-theme="dark"] .stat-card h2 {
+    color: var(--accent-text);
+}
+
+.theme-shell[data-theme="dark"] .stat-card:nth-child(2) h2 {
+    color: var(--warning);
+}
+
+.theme-shell[data-theme="dark"] .stat-card:nth-child(3) h2 {
+    color: var(--info);
+}
+
+.theme-shell[data-theme="dark"] .stat-card:nth-child(4) h2 {
+    color: var(--success);
+}
+
+.theme-shell[data-theme="dark"] .stat-card:nth-child(1)::before {
+    background-color: var(--accent-text);
+}
+
+.theme-shell[data-theme="dark"] .stat-total .stat-icon {
+    background-color: #352c55;
+    color: #b6acff;
+}
+
+.theme-shell[data-theme="dark"] .stat-pending .stat-icon {
+    background-color: #43341f;
+    color: #eeb355;
+}
+
+.theme-shell[data-theme="dark"] .stat-progress .stat-icon {
+    background-color: #243654;
+    color: #82aaff;
+}
+
+.theme-shell[data-theme="dark"] .stat-completed .stat-icon {
+    background-color: #1c3e36;
+    color: #34c98e;
+}
+
+/* ========================================
+   FORM INPUTS AND SELECTS
+======================================== */
+
+.theme-shell[data-theme="dark"] .task-form input,
+.theme-shell[data-theme="dark"] .task-form textarea,
+.theme-shell[data-theme="dark"] .task-form select,
+.theme-shell[data-theme="dark"] .edit-form input,
+.theme-shell[data-theme="dark"] .edit-form textarea,
+.theme-shell[data-theme="dark"] .edit-form select,
+.theme-shell[data-theme="dark"] .filter-control select,
+.theme-shell[data-theme="dark"] .search-section input {
+    background-color: var(--input-background);
+    border-color: var(--border);
+    color: var(--text-primary);
+}
+
+.theme-shell[data-theme="dark"] input::placeholder,
+.theme-shell[data-theme="dark"] textarea::placeholder {
+    color: #8892aa;
+}
+
+.theme-shell[data-theme="dark"] .task-form input:focus,
+.theme-shell[data-theme="dark"] .task-form textarea:focus,
+.theme-shell[data-theme="dark"] .task-form select:focus,
+.theme-shell[data-theme="dark"] .edit-form input:focus,
+.theme-shell[data-theme="dark"] .edit-form textarea:focus,
+.theme-shell[data-theme="dark"] .edit-form select:focus,
+.theme-shell[data-theme="dark"] .search-section input:focus,
+.theme-shell[data-theme="dark"] .filter-control select:focus {
+    background-color: var(--input-background);
+    border-color: var(--accent-text);
+
+    box-shadow: 0 0 0 3px rgba(182, 172, 255, 0.1);
+}
+
+/* ========================================
+   SECONDARY BUTTONS
+======================================== */
+
+.theme-shell[data-theme="dark"] .reset-button,
+.theme-shell[data-theme="dark"] .edit-button,
+.theme-shell[data-theme="dark"] .search-section button[type="button"] {
+    background-color: var(--primary-light);
+    color: var(--accent-text);
+}
+
+.theme-shell[data-theme="dark"] .reset-button:hover:not(:disabled),
+.theme-shell[data-theme="dark"] .edit-button:hover:not(:disabled),
+.theme-shell[data-theme="dark"] .search-section button[type="button"]:hover:not(:disabled) {
+    background-color: #403561;
+}
+
+.theme-shell[data-theme="dark"] .task-form .cancel-button,
+.theme-shell[data-theme="dark"] .edit-form .cancel-button {
+    background-color: #30374c;
+    color: #d4d9e6;
+}
+
+.theme-shell[data-theme="dark"] .task-form .cancel-button:hover:not(:disabled),
+.theme-shell[data-theme="dark"] .edit-form .cancel-button:hover:not(:disabled) {
+    background-color: #3d465e;
+}
+
+.theme-shell[data-theme="dark"] .delete-button {
+    background-color: #472630;
+    color: #fda4af;
+}
+
+.theme-shell[data-theme="dark"] .delete-button:hover:not(:disabled) {
+    background-color: #5c2b37;
+}
+
+/* ========================================
+   TASK CARDS
+======================================== */
+
+.theme-shell[data-theme="dark"] .task-card {
+    border-color: var(--border);
+}
+
+.theme-shell[data-theme="dark"] .task-card:hover {
+    border-color: #60558e;
+}
+
+.theme-shell[data-theme="dark"] .icon-heading svg,
+.theme-shell[data-theme="dark"] .filter-heading svg,
+.theme-shell[data-theme="dark"] .icon-state > svg {
+    color: var(--accent-text);
+}
+
+/* PRIORITY COLORS */
+
+.theme-shell[data-theme="dark"] .priority.high {
+    background-color: #472630;
+    color: #fda4af;
+}
+
+.theme-shell[data-theme="dark"] .priority.medium {
+    background-color: #43341f;
+    color: #f6c66e;
+}
+
+.theme-shell[data-theme="dark"] .priority.low {
+    background-color: #1c3e36;
+    color: #6ee7b7;
+}
+
+/* STATUS COLORS */
+
+.theme-shell[data-theme="dark"] .status-select {
+    background-color: var(--primary-light);
+    color: var(--accent-text);
+    border-color: #4b416d;
+}
+
+.theme-shell[data-theme="dark"] .status-pending {
+    background-color: #43341f;
+    color: #f6c66e;
+    border-color: #64502c;
+}
+
+.theme-shell[data-theme="dark"] .status-in_progress {
+    background-color: #243654;
+    color: #93b5ff;
+    border-color: #39547d;
+}
+
+.theme-shell[data-theme="dark"] .status-completed {
+    background-color: #1c3e36;
+    color: #6ee7b7;
+    border-color: #2d5b4e;
+}
+
+/* ========================================
+   ANALYTICS
+======================================== */
+
+.theme-shell[data-theme="dark"] .analytics-heading svg {
+    color: var(--accent-text);
+}
+
+.theme-shell[data-theme="dark"] .donut-background {
+    stroke: var(--track-background);
+}
+
+.theme-shell[data-theme="dark"] .donut-percentage {
+    fill: var(--text-primary);
+}
+
+.theme-shell[data-theme="dark"] .donut-label {
+    fill: var(--text-secondary);
+}
+
+.theme-shell[data-theme="dark"] .breakdown-track,
+.theme-shell[data-theme="dark"] .overall-progress-track {
+    background-color: var(--track-background);
+}
+
+.theme-shell[data-theme="dark"] .analytics-live {
+    background-color: #1c3e36;
+    color: #6ee7b7;
+}
+
+.theme-shell[data-theme="dark"] .live-dot {
+    background-color: #34c98e;
+}
+
+.theme-shell[data-theme="dark"] .analytics-insight {
+    background-color: #1b352f;
+    border-color: #2d5b4e;
+    color: #6ee7b7;
+}
+
+/* ========================================
+   LIST AND BOARD SWITCHER
+======================================== */
+
+.theme-shell[data-theme="dark"] .view-switcher {
+    background-color: #151929;
+    border-color: var(--border);
+}
+
+.theme-shell[data-theme="dark"] .view-switcher button {
+    color: var(--text-secondary);
+}
+
+.theme-shell[data-theme="dark"] .view-switcher button.active {
+    background-color: #30374c;
+    color: var(--accent-text);
+}
+
+/* ========================================
+   KANBAN BOARD
+======================================== */
+
+.theme-shell[data-theme="dark"] .kanban-column {
+    background-color: #151929;
+}
+
+.theme-shell[data-theme="dark"] .kanban-pending {
+    --column-color: #eeb355;
+    --column-light: #43341f;
+}
+
+.theme-shell[data-theme="dark"] .kanban-progress {
+    --column-color: #82aaff;
+    --column-light: #243654;
+}
+
+.theme-shell[data-theme="dark"] .kanban-completed {
+    --column-color: #34c98e;
+    --column-light: #1c3e36;
+}
+
+.theme-shell[data-theme="dark"] .kanban-task {
+    background-color: var(--surface);
+    border-color: var(--border);
+}
+
+.theme-shell[data-theme="dark"] .kanban-drag-handle {
+    color: #9ca6bd;
+}
+
+.theme-shell[data-theme="dark"] .kanban-drag-handle:hover {
+    color: var(--accent-text);
+}
+
+.theme-shell[data-theme="dark"] .kanban-column.kanban-drop-ready {
+    background-color: var(--column-light);
+    border-color: var(--column-color);
+}
+
+.theme-shell[data-theme="dark"] .kanban-empty {
+    border-color: #384158;
+}
+
+.theme-shell[data-theme="dark"] .kanban-pagination {
+    border-color: var(--border);
+}
+
+.theme-shell[data-theme="dark"] .kanban-pagination button {
+    background-color: var(--surface);
+    color: var(--accent-text);
+}
+
+.theme-shell[data-theme="dark"] .kanban-state svg {
+    color: var(--accent-text);
+}
+
+/* ========================================
+   ERROR AND SUCCESS NOTIFICATIONS
+======================================== */
+
+.theme-shell[data-theme="dark"] .auth-error,
+.theme-shell[data-theme="dark"] .task-error {
+    background-color: #42242e;
+    border-color: #713744;
+    color: #fda4af;
+}
+
+.theme-shell[data-theme="dark"] .auth-success {
+    background-color: #1c3e36;
+    border-color: #2d5b4e;
+    color: #6ee7b7;
+}
+
+.theme-shell[data-theme="dark"] .message-close:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ========================================
+   AUTHENTICATION PAGES
+======================================== */
+
+.theme-shell[data-theme="dark"] .auth-page {
+    background: linear-gradient(
+        135deg,
+        #101321,
+        #22203b
+    );
+}
+
+.theme-shell[data-theme="dark"] .auth-card {
+    background-color: var(--surface);
+    border-color: var(--border);
+
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+}
+
+.theme-shell[data-theme="dark"] .auth-logo {
+    color: var(--accent-text);
+}
+
+.theme-shell[data-theme="dark"] .auth-heading {
+    color: var(--text-primary);
+}
+
+.theme-shell[data-theme="dark"] .auth-subtitle,
+.theme-shell[data-theme="dark"] .auth-footer,
+.theme-shell[data-theme="dark"] .auth-hint {
+    color: var(--text-secondary);
+}
+
+.theme-shell[data-theme="dark"] .auth-field label {
+    color: var(--text-primary);
+}
+
+.theme-shell[data-theme="dark"] .auth-field input {
+    background-color: var(--input-background);
+    border-color: var(--border);
+    color: var(--text-primary);
+}
+
+.theme-shell[data-theme="dark"] .auth-field input:focus {
+    border-color: var(--accent-text);
+
+    box-shadow: 0 0 0 3px rgba(182, 172, 255, 0.1);
+}
+
+.theme-shell[data-theme="dark"] .auth-link {
+    color: var(--accent-text);
+}
+
+/* ========================================
+   RESPONSIVE THEME SWITCHER
+======================================== */
+
+@media (max-width: 600px) {
+
+    .theme-toggle {
+        right: 15px;
+        bottom: calc(
+            15px + env(safe-area-inset-bottom, 0px)
+        );
+
+        padding: 12px 16px;
+        font-size: 12px;
+    }
+
+    .theme-toggle svg {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .theme-toggle {
+        transition: none;
+    }
+
+    .theme-toggle:hover {
+        transform: none;
+    }
+}

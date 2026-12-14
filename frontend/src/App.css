@@ -1,0 +1,902 @@
+/* ========================================
+   TASKFLOW - GLOBAL DESIGN VARIABLES
+======================================== */
+
+:root {
+    --primary: #6254d9;
+    --primary-hover: #5142c4;
+    --primary-light: #efedff;
+
+    --sidebar: #17182e;
+    --background: #f5f7fb;
+    --surface: #ffffff;
+
+    --text-primary: #202238;
+    --text-secondary: #737b90;
+
+    --border: #e5e9f2;
+
+    --success: #15966b;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --info: #2563eb;
+
+    --radius: 14px;
+
+    --shadow: 0 4px 18px rgba(25, 30, 60, 0.04);
+
+    --transition: 0.2s ease;
+}
+
+/* GLOBAL RESET */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-width: 320px;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: var(--background);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+.app button,
+.app select {
+    transition: all var(--transition);
+}
+
+.app button:disabled,
+.app select:disabled,
+.app input:disabled,
+.app textarea:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.app button:focus-visible,
+.app select:focus-visible {
+    outline: 3px solid #a99bff;
+    outline-offset: 3px;
+}
+
+/* ========================================
+   APPLICATION LAYOUT
+======================================== */
+
+.app {
+    display: flex;
+    min-height: 100vh;
+    background-color: var(--background);
+}
+
+/* ========================================
+   SIDEBAR
+======================================== */
+
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    flex-shrink: 0;
+    overflow-y: auto;
+
+    padding: 32px 20px;
+    background-color: var(--sidebar);
+    color: white;
+}
+
+.logo {
+    color: #ffffff;
+    font-size: 29px;
+    font-weight: 750;
+    letter-spacing: -1px;
+    padding-left: 12px;
+    margin-bottom: 45px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.sidebar nav::before {
+    content: 'WORKSPACE';
+    color: #999bb2;
+    font-size: 11px;
+    letter-spacing: 1.6px;
+    font-weight: 600;
+    padding: 0 14px;
+    margin-bottom: 12px;
+}
+
+.sidebar nav p {
+    padding: 14px 16px;
+    border-radius: 9px;
+    color: #b7b9ce;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+}
+
+.sidebar nav p:hover {
+    background-color: #292b46;
+    color: #ffffff;
+}
+
+.sidebar nav .active {
+    background-color: var(--primary);
+    color: white;
+    font-weight: 600;
+    box-shadow: 0 5px 15px rgba(98, 84, 217, 0.25);
+}
+
+/* LOGOUT BUTTON */
+
+.logout-button {
+    margin-top: 35px;
+    padding: 13px 16px;
+    width: 100%;
+    text-align: left;
+
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 9px;
+
+    background-color: transparent;
+    color: #fda4af;
+
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.logout-button:hover:not(:disabled) {
+    background-color: rgba(239, 68, 68, 0.12);
+    border-color: #fda4af;
+}
+
+/* ========================================
+   MAIN CONTENT
+======================================== */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 35px 40px;
+}
+
+/* HEADER */
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 35px;
+}
+
+.header h1 {
+    font-size: 32px;
+    font-weight: 750;
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+}
+
+.header p {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+/* PRIMARY BUTTON */
+
+.add-button {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 13px 22px;
+
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+
+    box-shadow: 0 4px 12px rgba(98, 84, 217, 0.2);
+}
+
+.add-button:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+    transform: translateY(-2px);
+}
+
+/* ========================================
+   STATISTICS CARDS
+======================================== */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    position: relative;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    padding: 25px 22px;
+    min-height: 135px;
+    overflow: hidden;
+
+    box-shadow: var(--shadow);
+    transition: transform var(--transition);
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 4px;
+    background-color: var(--primary);
+}
+
+.stat-card:nth-child(2)::before {
+    background-color: var(--warning);
+}
+
+.stat-card:nth-child(3)::before {
+    background-color: var(--info);
+}
+
+.stat-card:nth-child(4)::before {
+    background-color: var(--success);
+}
+
+.stat-card h3 {
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.stat-card h2 {
+    font-size: 35px;
+    font-weight: 750;
+    line-height: 1;
+    color: var(--primary);
+}
+
+.stat-card:nth-child(2) h2 {
+    color: var(--warning);
+}
+
+.stat-card:nth-child(3) h2 {
+    color: var(--info);
+}
+
+.stat-card:nth-child(4) h2 {
+    color: var(--success);
+}
+
+/* ========================================
+   TASK FORMS
+======================================== */
+
+.task-form,
+.edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.task-form {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 25px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow);
+}
+
+.edit-form {
+    width: 100%;
+}
+
+.task-form h2,
+.edit-form h3 {
+    font-size: 19px;
+    color: var(--text-primary);
+}
+
+.task-form input,
+.task-form textarea,
+.task-form select,
+.edit-form input,
+.edit-form textarea,
+.edit-form select {
+    width: 100%;
+    padding: 13px 15px;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    font-size: 14px;
+    color: var(--text-primary);
+    background-color: #fafbfe;
+
+    outline: none;
+    transition: all var(--transition);
+}
+
+.task-form input:focus,
+.task-form textarea:focus,
+.task-form select:focus,
+.edit-form input:focus,
+.edit-form textarea:focus,
+.edit-form select:focus {
+    border-color: var(--primary);
+    background-color: white;
+    box-shadow: 0 0 0 3px rgba(98, 84, 217, 0.1);
+}
+
+.task-form textarea,
+.edit-form textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.task-form button,
+.edit-form button {
+    padding: 13px;
+    border: none;
+    border-radius: 9px;
+    background-color: var(--primary);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.task-form button:hover:not(:disabled),
+.edit-form button:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+}
+
+.task-form .cancel-button,
+.edit-form .cancel-button {
+    background-color: #eef0f5;
+    color: var(--text-secondary);
+}
+
+.task-form .cancel-button:hover:not(:disabled),
+.edit-form .cancel-button:hover:not(:disabled) {
+    background-color: #e2e5ee;
+}
+
+/* ========================================
+   SEARCH SECTION
+======================================== */
+
+.search-section {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.search-section input {
+    flex: 1;
+    min-width: 0;
+
+    padding: 14px 17px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    background-color: white;
+    color: var(--text-primary);
+    font-size: 14px;
+    outline: none;
+    transition: all var(--transition);
+}
+
+.search-section input::placeholder {
+    color: #969daf;
+}
+
+.search-section input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(98, 84, 217, 0.1);
+}
+
+.search-section button {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 9px;
+
+    background-color: var(--primary);
+    color: white;
+
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.search-section button:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+}
+
+.search-section button[type="button"] {
+    background-color: var(--primary-light);
+    color: var(--primary);
+}
+
+.search-section button[type="button"]:hover:not(:disabled) {
+    background-color: #e2deff;
+}
+
+/* ========================================
+   FILTERS
+======================================== */
+
+.filter-section {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+
+    padding: 20px;
+    margin-bottom: 30px;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    box-shadow: var(--shadow);
+}
+
+.filter-control {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex: 1;
+    min-width: 140px;
+}
+
+.filter-control label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 650;
+}
+
+.filter-control select {
+    width: 100%;
+    padding: 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    background-color: #fafbfe;
+    color: var(--text-primary);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.filter-control select:focus {
+    outline: 2px solid #c6beff;
+    border-color: var(--primary);
+}
+
+/* RESET BUTTON */
+
+.reset-button {
+    padding: 12px 17px;
+
+    border: none;
+    border-radius: 8px;
+
+    background-color: var(--primary-light);
+    color: var(--primary);
+
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.reset-button:hover:not(:disabled) {
+    background-color: #ded9ff;
+}
+
+/* ========================================
+   TASK LIST
+======================================== */
+
+.task-section h2 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    margin-bottom: 10px;
+}
+
+.result-count {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+/* TASK CARD */
+
+.task-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    padding: 23px;
+    margin-bottom: 14px;
+
+    box-shadow: var(--shadow);
+    transition: all var(--transition);
+}
+
+.task-card:hover {
+    border-color: #cec7ff;
+    box-shadow: 0 5px 20px rgba(98, 84, 217, 0.07);
+}
+
+.task-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.task-card h3 {
+    font-size: 16px;
+    font-weight: 650;
+    color: var(--text-primary);
+    margin-bottom: 7px;
+    overflow-wrap: anywhere;
+}
+
+.task-card p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+}
+
+/* TASK ACTIONS */
+
+.task-labels {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+/* PRIORITY BADGES */
+
+.priority {
+    padding: 7px 11px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.priority.high {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.priority.medium {
+    background-color: #fff2d6;
+    color: #a16207;
+}
+
+.priority.low {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+/* STATUS DROPDOWN */
+
+.status-select {
+    padding: 8px 10px;
+    border: 1px solid #e1dcff;
+    border-radius: 7px;
+
+    background-color: var(--primary-light);
+    color: var(--primary);
+
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* EDIT AND DELETE BUTTONS */
+
+.edit-button,
+.delete-button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 7px;
+
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.edit-button {
+    background-color: var(--primary-light);
+    color: var(--primary);
+}
+
+.edit-button:hover:not(:disabled) {
+    background-color: #ded9ff;
+}
+
+.delete-button {
+    background-color: #fff0f0;
+    color: var(--danger);
+}
+
+.delete-button:hover:not(:disabled) {
+    background-color: #fee2e2;
+}
+
+/* ========================================
+   LOADING, EMPTY AND ERROR STATES
+======================================== */
+
+.empty-message,
+.loading-message {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    padding: 45px 20px;
+
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.loading-message {
+    animation: loading-pulse 1.5s infinite;
+}
+
+@keyframes loading-pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.55;
+    }
+}
+
+.task-error {
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+
+    background-color: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #be123c;
+
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.task-error button {
+    padding: 9px 16px;
+    margin-top: 12px;
+
+    border: none;
+    border-radius: 7px;
+
+    background-color: #be123c;
+    color: white;
+
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* ========================================
+   PAGINATION
+======================================== */
+
+.pagination {
+    padding: 18px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.pagination span {
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 1200px) {
+    .main-content {
+        padding: 28px;
+    }
+
+    .stats {
+        gap: 14px;
+    }
+
+    .stat-card {
+        padding: 22px 16px;
+    }
+}
+
+@media (max-width: 1000px) {
+    .sidebar {
+        width: 210px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .task-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .task-labels {
+        width: 100%;
+    }
+}
+
+@media (max-width: 700px) {
+    .app {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        padding: 20px;
+    }
+
+    .logo {
+        padding-left: 0;
+        margin-bottom: 20px;
+        font-size: 25px;
+    }
+
+    .sidebar nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .sidebar nav::before {
+        display: none;
+    }
+
+    .sidebar nav p {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+
+    .logout-button {
+        width: auto;
+        margin-top: 0;
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+
+    .main-content {
+        padding: 22px;
+    }
+
+    .header h1 {
+        font-size: 27px;
+    }
+}
+
+@media (max-width: 480px) {
+    .main-content {
+        padding: 16px;
+    }
+
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .add-button {
+        width: 100%;
+    }
+
+    .stats {
+        gap: 10px;
+    }
+
+    .stat-card {
+        min-height: 115px;
+        padding: 20px 15px;
+    }
+
+    .stat-card h2 {
+        font-size: 29px;
+    }
+
+    .stat-card h3 {
+        font-size: 12px;
+    }
+
+    .search-section {
+        flex-wrap: wrap;
+    }
+
+    .search-section input {
+        flex-basis: 100%;
+    }
+
+    .search-section button {
+        flex: 1;
+    }
+
+    .filter-section {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-control {
+        width: 100%;
+    }
+
+    .task-card {
+        padding: 18px;
+    }
+
+    .task-form {
+        padding: 18px;
+    }
+}
+
+/* ACCESSIBILITY - REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+    .app *,
+    .app *::before,
+    .app *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

@@ -46,3 +46,21 @@ application-secret.properties
 ### OS files ###
 .DS_Store
 Thumbs.db
+# Environment secrets
+
+.env
+.env.*
+!.env.example
+
+# Local configuration overrides
+
+application-local.properties
+
+# Logs
+
+logs/
+*.log
+
+# Build output
+
+target/

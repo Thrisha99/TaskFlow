@@ -1,0 +1,316 @@
+/* ========================================
+   ANALYTICS CARD
+======================================== */
+
+.analytics-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 30px;
+    box-shadow: var(--shadow);
+}
+
+/* HEADER */
+
+.analytics-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.analytics-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.analytics-heading svg {
+    color: var(--primary);
+    flex-shrink: 0;
+}
+
+.analytics-heading h2 {
+    font-size: 21px;
+    color: var(--text-primary);
+    font-weight: 700;
+    letter-spacing: -0.4px;
+}
+
+.analytics-header p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin-top: 8px;
+    line-height: 1.6;
+}
+
+/* CURRENT STATISTICS INDICATOR */
+
+.analytics-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background-color: #e1f5e8;
+    color: #15803d;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #15966b;
+}
+
+/* ========================================
+   CHART LAYOUT
+======================================== */
+
+.analytics-content {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    align-items: center;
+    gap: 40px;
+    padding: 10px 0 28px;
+}
+
+/* DONUT CHART */
+
+.donut-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.donut-chart {
+    width: 100%;
+    max-width: 230px;
+    height: auto;
+    overflow: visible;
+}
+
+.donut-background {
+    stroke: #edf0f6;
+}
+
+.donut-percentage {
+    fill: var(--text-primary);
+    font-size: 32px;
+    font-weight: 750;
+}
+
+.donut-label {
+    fill: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.donut-chart circle {
+    transition: stroke-dasharray 0.5s ease,
+                stroke-dashoffset 0.5s ease;
+}
+
+/* ========================================
+   STATUS BREAKDOWN
+======================================== */
+
+.analytics-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.breakdown-item {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.breakdown-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.breakdown-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.breakdown-icon {
+    display: flex;
+    align-items: center;
+}
+
+.breakdown-values {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.breakdown-values strong {
+    font-size: 15px;
+    color: var(--text-primary);
+}
+
+.breakdown-values span {
+    min-width: 38px;
+    text-align: right;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.breakdown-track {
+    width: 100%;
+    height: 8px;
+    background-color: #edf0f6;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.breakdown-fill {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+/* ========================================
+   OVERALL PROGRESS
+======================================== */
+
+.overall-progress {
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+}
+
+.overall-progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.overall-progress-header h3 {
+    font-size: 14px;
+    color: var(--text-primary);
+    font-weight: 650;
+}
+
+.overall-progress-header span {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.overall-progress-track {
+    height: 12px;
+    width: 100%;
+    border-radius: 20px;
+    background-color: #edf0f6;
+    overflow: hidden;
+}
+
+.overall-progress-fill {
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        #15966b,
+        #34c98e
+    );
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+/* PRODUCTIVITY MESSAGE */
+
+.analytics-insight {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    margin-top: 20px;
+    background-color: #f0fdf5;
+    color: #15803d;
+    border: 1px solid #d6f3e1;
+    border-radius: 9px;
+}
+
+.analytics-insight svg {
+    flex-shrink: 0;
+}
+
+.analytics-insight p {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* LOADING STATE */
+
+.analytics-placeholder {
+    padding: 30px 0;
+    color: var(--text-secondary);
+    text-align: center;
+    font-size: 14px;
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 1000px) {
+    .analytics-content {
+        gap: 25px;
+    }
+
+    .analytics-card {
+        padding: 22px;
+    }
+}
+
+@media (max-width: 600px) {
+    .analytics-content {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .donut-chart {
+        max-width: 205px;
+    }
+
+    .analytics-header {
+        flex-direction: column;
+    }
+
+    .overall-progress-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .analytics-card {
+        padding: 20px;
+    }
+
+    .analytics-heading h2 {
+        font-size: 19px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .donut-chart circle,
+    .breakdown-fill,
+    .overall-progress-fill {
+        transition: none;
+    }
+}

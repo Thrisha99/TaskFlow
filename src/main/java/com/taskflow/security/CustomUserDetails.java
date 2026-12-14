@@ -1,4 +1,3 @@
-
 package com.taskflow.security;
 
 import java.util.Collection;
@@ -20,8 +19,11 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
+
         return List.of(
-            new SimpleGrantedAuthority("ROLE_" + user.getRole().name())
+                new SimpleGrantedAuthority(
+                        "ROLE_" + user.getRole().name()
+                )
         );
     }
 
@@ -59,7 +61,15 @@ public class CustomUserDetails implements UserDetails {
         return user.getId();
     }
 
+    public Long getUserId() {
+        return user.getId();
+    }
+
     public String getName() {
         return user.getName();
+    }
+
+    public long getTokenVersion() {
+        return user.getTokenVersion();
     }
 }

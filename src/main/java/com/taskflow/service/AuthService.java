@@ -1,4 +1,3 @@
-
 package com.taskflow.service;
 
 import java.util.Locale;
@@ -22,8 +21,11 @@ import com.taskflow.security.JwtService;
 public class AuthService {
 
     private final UserRepository userRepository;
+
     private final PasswordEncoder passwordEncoder;
+
     private final AuthenticationManager authenticationManager;
+
     private final JwtService jwtService;
 
     public AuthService(
@@ -38,44 +40,65 @@ public class AuthService {
         this.jwtService = jwtService;
     }
 
-    // Website and desktop registration: do not issue a JWT.
-    public AuthResponse register(RegisterRequest request) {
+    // WEBSITE AND DESKTOP REGISTRATION
+    public AuthResponse register(
+            RegisterRequest request
+    ) {
+
         return registerUser(request, false);
     }
 
-    // Mobile registration: issue a JWT immediately after successful registration.
-    public AuthResponse registerMobile(RegisterRequest request) {
+    // MOBILE REGISTRATION
+    public AuthResponse registerMobile(
+            RegisterRequest request
+    ) {
+
         return registerUser(request, true);
     }
 
+    // COMMON REGISTRATION LOGIC
     private AuthResponse registerUser(
             RegisterRequest request,
-            boolean issueToken) {
+            boolean issueToken
+    ) {
 
-        String normalizedEmail = normalizeEmail(request.getEmail());
+        String normalizedEmail =
+                normalizeEmail(request.getEmail());
 
+        // CHECK FOR DUPLICATE EMAIL
         if (userRepository.existsByEmail(normalizedEmail)) {
+
             throw new IllegalArgumentException(
                     "Email is already registered"
             );
         }
 
+        // CREATE USER
         User user = new User();
 
-        user.setName(request.getName().trim());
-        user.setEmail(normalizedEmail);
-        user.setPassword(
-                passwordEncoder.encode(request.getPassword())
+        user.setName(
+                request.getName().trim()
         );
 
-        // Never allow a client to assign itself ADMIN.
+        user.setEmail(normalizedEmail);
+
+        user.setPassword(
+                passwordEncoder.encode(
+                        request.getPassword()
+                )
+        );
+
+        // PREVENT PRIVILEGE ESCALATION
         user.setRole(Role.USER);
 
+        // SAVE USER
         User savedUser = userRepository.save(user);
 
         String token = null;
 
+        // ISSUE JWT FOR MOBILE REGISTRATION
         if (issueToken) {
+
             CustomUserDetails userDetails =
                     new CustomUserDetails(savedUser);
 
@@ -83,43 +106,71 @@ public class AuthService {
         }
 
         return new AuthResponse(
+
                 savedUser.getId(),
+
                 savedUser.getName(),
+
                 savedUser.getEmail(),
+
                 token,
+
                 "Registration successful"
         );
     }
 
-    public AuthResponse login(LoginRequest request) {
+    // LOGIN
+    public AuthResponse login(
+            LoginRequest request
+    ) {
 
-        String normalizedEmail = normalizeEmail(request.getEmail());
+        String normalizedEmail =
+                normalizeEmail(request.getEmail());
 
+        // AUTHENTICATE USER
         Authentication authentication =
                 authenticationManager.authenticate(
+
                         new UsernamePasswordAuthenticationToken(
+
                                 normalizedEmail,
+
                                 request.getPassword()
                         )
                 );
 
+        // GET AUTHENTICATED USER DETAILS
         CustomUserDetails userDetails =
-                (CustomUserDetails) authentication.getPrincipal();
+                (CustomUserDetails)
+                        authentication.getPrincipal();
 
-        String token = jwtService.generateToken(userDetails);
+        // GENERATE VERSIONED JWT
+        String token =
+                jwtService.generateToken(userDetails);
 
+        // RETURN LOGIN RESPONSE
         return new AuthResponse(
+
                 userDetails.getId(),
+
                 userDetails.getName(),
+
                 userDetails.getUsername(),
+
                 token,
+
                 "Login successful"
         );
     }
 
+    // NORMALIZE EMAIL
     private String normalizeEmail(String email) {
+
         if (email == null) {
-            throw new IllegalArgumentException("Email is required");
+
+            throw new IllegalArgumentException(
+                    "Email is required"
+            );
         }
 
         return email.trim().toLowerCase(Locale.ROOT);
