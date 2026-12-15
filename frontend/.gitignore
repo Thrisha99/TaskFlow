@@ -36,3 +36,6 @@ coverage/
 
 # Temporary backups
 statistics-backup-*/
+!.env.development
+!.env.test
+!.env.production
