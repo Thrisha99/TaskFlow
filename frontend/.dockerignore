@@ -1,0 +1,10 @@
+# Exclude everything by default
+**
+
+# Include Docker configuration
+!Dockerfile
+!nginx.conf
+
+# Include React production build
+!dist/
+!dist/**

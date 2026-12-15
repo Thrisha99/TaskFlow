@@ -27,9 +27,9 @@ import {
     getTasks,
     createTask,
     updateTask,
-    deleteTask
-} from '../services/api';
-
+    deleteTask,
+    getTaskStatistics
+} from "../services/api";
 import TaskAnalytics from './TaskAnalytics';
 import KanbanBoard from './KanbanBoard';
 
@@ -352,6 +352,8 @@ function Dashboard({ onLogout }) {
     }, [query, viewMode]);
 
     // FETCH GLOBAL STATISTICS
+
+    // FETCH GLOBAL DASHBOARD STATISTICS
     useEffect(() => {
 
         let active = true;
@@ -360,42 +362,52 @@ function Dashboard({ onLogout }) {
 
             try {
 
-                const responses = await Promise.all([
-                    getTasks({ page: 0, size: 1 }),
+                const response = await getTaskStatistics();
 
-                    getTasks({
-                        page: 0,
-                        size: 1,
-                        status: 'PENDING'
-                    }),
+                const data = response?.data;
 
-                    getTasks({
-                        page: 0,
-                        size: 1,
-                        status: 'IN_PROGRESS'
-                    }),
+                if (!response?.success || !data) {
 
-                    getTasks({
-                        page: 0,
-                        size: 1,
-                        status: 'COMPLETED'
-                    })
-                ]);
+                    throw new Error(
+                        response?.message ||
+                        'Failed to load task statistics'
+                    );
+                }
 
-                const counts = responses.map(
-                    response => readPage(response).totalElements
-                );
-
-                const [
+                const {
                     total,
                     pending,
                     inProgress,
                     completed
-                ] = counts;
+                } = data;
 
-                if (total !== pending + inProgress + completed) {
+                const counts = [
+                    total,
+                    pending,
+                    inProgress,
+                    completed
+                ];
+
+                const validCounts = counts.every(
+                    count =>
+                        Number.isSafeInteger(count) &&
+                        count >= 0
+                );
+
+                if (!validCounts) {
+
                     throw new Error(
-                        'Task statistics could not be reconciled. Please retry.'
+                        'Invalid task statistics received'
+                    );
+                }
+
+                if (
+                    total !== pending +
+                        inProgress + completed
+                ) {
+
+                    throw new Error(
+                        'Task statistics are inconsistent'
                     );
                 }
 
@@ -418,7 +430,8 @@ function Dashboard({ onLogout }) {
                     setStats(null);
 
                     setStatsError(
-                        err.message || 'Failed to load statistics'
+                        err.message ||
+                        'Failed to load task statistics'
                     );
                 }
             }
@@ -431,6 +444,7 @@ function Dashboard({ onLogout }) {
         };
 
     }, [statsVersion]);
+
 
     function refreshStatistics() {
 
@@ -1122,6 +1136,7 @@ function Dashboard({ onLogout }) {
                     />
 
                 </section>
+                <TaskAnalytics stats={stats} />
 
                 {statsError && (
                     <div className="task-error" role="alert">

@@ -1,314 +1,269 @@
-import {
-    ChartPie,
-    CircleCheck,
-    Clock,
-    Activity
-} from 'lucide-react';
 
 import './TaskAnalytics.css';
 
-function TaskAnalytics({ stats, error }) {
+function TaskAnalytics({ stats }) {
 
-    const total = stats?.total ?? 0;
-    const completed = stats?.completed ?? 0;
-    const inProgress = stats?.inProgress ?? 0;
-    const pending = stats?.pending ?? 0;
+    // WAITING FOR API DATA
+    if (!stats) {
+        return null;
+    }
 
-    // Calculate percentages
+    const {
+        total,
+        pending,
+        inProgress,
+        completed
+    } = stats;
+
+    // CALCULATE PERCENTAGES
+    function calculatePercentage(count) {
+        return total === 0
+            ? 0
+            : Math.round((count / total) * 100);
+    }
+
     const completedPercentage =
-        total > 0 ? (completed / total) * 100 : 0;
+        calculatePercentage(completed);
 
     const inProgressPercentage =
-        total > 0 ? (inProgress / total) * 100 : 0;
+        calculatePercentage(inProgress);
 
     const pendingPercentage =
-        total > 0 ? (pending / total) * 100 : 0;
+        calculatePercentage(pending);
 
-    const completionRate = Math.round(completedPercentage);
+    // EXACT CHART SEGMENT SIZES
+    const completedAngle =
+        total === 0 ? 0 : (completed / total) * 360;
 
-    // Chart data
-    const chartData = [
+    const inProgressAngle =
+        total === 0 ? 0 : (inProgress / total) * 360;
+
+    const secondAngle =
+        completedAngle + inProgressAngle;
+
+    // DONUT CHART BACKGROUND
+    const chartBackground = total === 0
+        ? 'var(--border, #e5e9f2)'
+        : `conic-gradient(
+            #15966b 0deg ${completedAngle}deg,
+            #6254d9 ${completedAngle}deg ${secondAngle}deg,
+            #e9a23b ${secondAngle}deg 360deg
+        )`;
+
+    const categories = [
         {
             label: 'Completed',
             count: completed,
             percentage: completedPercentage,
-            color: '#15966b',
-            icon: CircleCheck
+            color: '#15966b'
         },
         {
             label: 'In Progress',
             count: inProgress,
             percentage: inProgressPercentage,
-            color: '#2563eb',
-            icon: Activity
+            color: '#6254d9'
         },
         {
             label: 'Pending',
             count: pending,
             percentage: pendingPercentage,
-            color: '#d97706',
-            icon: Clock
+            color: '#e9a23b'
         }
     ];
 
-    // Calculate where each chart segment starts
-    let offset = 0;
-
-    const chartSegments = chartData.map(item => {
-
-        const segment = {
-            ...item,
-            offset: offset
-        };
-
-        offset += item.percentage;
-
-        return segment;
-    });
-
-    // Display loading or unavailable state
-    if (!stats) {
-        return (
-            <section className="analytics-card">
-
-                <div className="analytics-heading">
-                    <ChartPie size={22} aria-hidden="true" />
-                    <h2>Task Analytics</h2>
-                </div>
-
-                <p className="analytics-placeholder">
-                    {error
-                        ? 'Analytics are currently unavailable.'
-                        : 'Loading your productivity statistics...'}
-                </p>
-
-            </section>
-        );
-    }
-
     return (
-        <section
-            className="analytics-card"
-            aria-label="Task analytics"
-        >
 
-            {/* HEADER */}
-            <div className="analytics-header">
+        <section className="analytics-section">
 
-                <div>
-                    <div className="analytics-heading">
+            <div className="analytics-heading">
 
-                        <ChartPie size={22} aria-hidden="true" />
+                <h2>Productivity Overview</h2>
 
-                        <h2>Task Analytics</h2>
-
-                    </div>
-
-                    <p>
-                        Monitor your productivity and task distribution.
-                    </p>
-                </div>
-
-                <span className="analytics-live">
-                    <span className="live-dot"></span>
-                    Current statistics
-                </span>
+                <p>
+                    Track your progress and task completion.
+                </p>
 
             </div>
 
-            {/* CHART AND STATISTICS */}
-            <div className="analytics-content">
+            <div className="analytics-grid">
 
-                {/* DONUT CHART */}
-                <div className="donut-container">
+                {/* TASK DISTRIBUTION CHART */}
 
-                    <svg
-                        className="donut-chart"
-                        viewBox="0 0 200 200"
-                        role="img"
-                        aria-label={`${completionRate}% completed. ${completed} completed, ${inProgress} in progress, ${pending} pending.`}
-                    >
+                <article className="analytics-card">
 
-                        {/* BACKGROUND RING */}
-                        <circle
-                            className="donut-background"
-                            cx="100"
-                            cy="100"
-                            r="78"
-                            fill="none"
-                            strokeWidth="20"
-                        />
+                    <h3>Task Distribution</h3>
 
-                        {/* COLORED SEGMENTS */}
-                        {chartSegments
-                            .filter(segment => segment.percentage > 0)
-                            .map(segment => (
+                    <div className="donut-container">
 
-                                <circle
-                                    key={segment.label}
-                                    cx="100"
-                                    cy="100"
-                                    r="78"
-                                    fill="none"
-                                    stroke={segment.color}
-                                    strokeWidth="20"
-                                    pathLength="100"
-                                    strokeDasharray={
-                                        `${segment.percentage} ${100 - segment.percentage}`
-                                    }
-                                    strokeDashoffset={-segment.offset}
-                                    transform="rotate(-90 100 100)"
-                                />
-
-                            ))}
-
-                        {/* CENTER TEXT */}
-                        <text
-                            x="100"
-                            y="98"
-                            textAnchor="middle"
-                            className="donut-percentage"
+                        <div
+                            className="donut-chart"
+                            style={{
+                                background: chartBackground
+                            }}
+                            role="img"
+                            aria-label={
+                                `${total} total tasks, ` +
+                                `${completed} completed, ` +
+                                `${inProgress} in progress, ` +
+                                `${pending} pending`
+                            }
                         >
-                            {completionRate}%
-                        </text>
 
-                        <text
-                            x="100"
-                            y="120"
-                            textAnchor="middle"
-                            className="donut-label"
-                        >
-                            {total === 0
-                                ? 'No tasks'
-                                : 'Completed'}
-                        </text>
+                            <div className="donut-center">
 
-                    </svg>
+                                <strong>{total}</strong>
 
-                </div>
+                                <span>Total Tasks</span>
 
-                {/* STATUS BREAKDOWN */}
-                <div className="analytics-breakdown">
+                            </div>
 
-                    {chartData.map(item => {
+                        </div>
 
-                        const Icon = item.icon;
+                    </div>
 
-                        return (
+                    <div className="analytics-legend">
+
+                        {categories.map(category => (
+
                             <div
-                                className="breakdown-item"
-                                key={item.label}
+                                className="legend-item"
+                                key={category.label}
                             >
 
-                                <div className="breakdown-header">
+                                <span
+                                    className="legend-dot"
+                                    style={{
+                                        backgroundColor:
+                                            category.color
+                                    }}
+                                />
 
-                                    <div className="breakdown-label">
+                                <span className="legend-label">
+                                    {category.label}
+                                </span>
 
-                                        <span
-                                            className="breakdown-icon"
-                                            style={{ color: item.color }}
-                                        >
-                                            <Icon
-                                                size={19}
-                                                aria-hidden="true"
-                                            />
-                                        </span>
+                                <strong>
+                                    {category.count}
+                                </strong>
 
-                                        <span>{item.label}</span>
+                            </div>
 
-                                    </div>
+                        ))}
 
-                                    <div className="breakdown-values">
+                    </div>
 
-                                        <strong>{item.count}</strong>
+                </article>
 
-                                        <span>
-                                            {Math.round(item.percentage)}%
-                                        </span>
+                {/* COMPLETION RATE */}
 
-                                    </div>
+                <article className="analytics-card">
+
+                    <h3>Completion Rate</h3>
+
+                    <div className="completion-value">
+
+                        {completedPercentage}%
+
+                    </div>
+
+                    <p className="completion-description">
+
+                        {completed} of {total} tasks completed
+
+                    </p>
+
+                    <div
+                        className="analytics-progress"
+                        role="progressbar"
+                        aria-label="Task completion"
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={completedPercentage}
+                    >
+
+                        <div
+                            className="analytics-progress-fill"
+                            style={{
+                                width: `${completedPercentage}%`,
+                                backgroundColor: '#15966b'
+                            }}
+                        />
+
+                    </div>
+
+                    <div className="analytics-breakdown">
+
+                        <h4>Status Breakdown</h4>
+
+                        {categories.map(category => (
+
+                            <div
+                                className="breakdown-item"
+                                key={category.label}
+                            >
+
+                                <div className="breakdown-label">
+
+                                    <span>{category.label}</span>
+
+                                    <strong>
+                                        {category.percentage}%
+                                    </strong>
 
                                 </div>
 
-                                <div className="breakdown-track">
+                                <div
+                                    className="analytics-progress"
+                                    role="progressbar"
+                                    aria-label={category.label}
+                                    aria-valuemin={0}
+                                    aria-valuemax={100}
+                                    aria-valuenow={
+                                        category.percentage
+                                    }
+                                >
 
                                     <div
-                                        className="breakdown-fill"
+                                        className="analytics-progress-fill"
                                         style={{
-                                            width: `${item.percentage}%`,
-                                            backgroundColor: item.color
+                                            width:
+                                                `${category.percentage}%`,
+                                            backgroundColor:
+                                                category.color
                                         }}
                                     />
 
                                 </div>
 
                             </div>
-                        );
-                    })}
 
-                </div>
+                        ))}
+
+                    </div>
+
+                </article>
 
             </div>
 
-            {/* OVERALL PROGRESS */}
-            <div className="overall-progress">
+            <div className="analytics-insight">
 
-                <div className="overall-progress-header">
+                <h4>Progress Insight</h4>
 
-                    <h3>Overall Completion</h3>
+                <p>
 
-                    <span>
-                        {completed} of {total} tasks completed
-                    </span>
+                    {total === 0
+                        ? 'Create your first task to start tracking your progress.'
+                        : completed === total
+                            ? 'Excellent! All your tasks are completed.'
+                            : `You have ${total - completed} unfinished tasks. Keep working towards your goals.`
+                    }
 
-                </div>
-
-                <div
-                    className="overall-progress-track"
-                    role="progressbar"
-                    aria-label="Task completion"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={completionRate}
-                >
-
-                    <div
-                        className="overall-progress-fill"
-                        style={{
-                            width: `${completedPercentage}%`
-                        }}
-                    />
-
-                </div>
-
-                <div className="analytics-insight">
-
-                    <CircleCheck size={18} aria-hidden="true" />
-
-                    <p>
-                        {total === 0
-                            ? 'Create your first task to start tracking progress.'
-
-                            : completed === total
-                                ? 'Amazing! You have completed all your tasks.'
-
-                                : completedPercentage >= 75
-                                    ? 'Almost there! Keep up the momentum.'
-
-                                    : completedPercentage >= 50
-                                        ? 'Great progress! You are halfway there or beyond.'
-
-                                        : completedPercentage > 0
-                                            ? 'Every completed task brings you closer to your goals.'
-
-                                            : 'Start completing tasks to build your momentum.'}
-                    </p>
-
-                </div>
+                </p>
 
             </div>
 
         </section>
+
     );
 }
 

@@ -20,6 +20,8 @@ import {
 
 import { ToastNotifications } from './Feedback';
 
+import ChangePassword from './ChangePassword';
+
 import './ProfileSettings.css';
 
 // VALIDATE PROFILE RESPONSE
@@ -35,6 +37,7 @@ function readProfile(response) {
         typeof profile.role !== 'string' ||
         typeof profile.enabled !== 'boolean'
     ) {
+
         throw new Error(
             'Invalid profile response from server'
         );
@@ -62,16 +65,21 @@ function getInitials(name) {
 // MAIN PROFILE COMPONENT
 function ProfileSettings({ onBack, onLogout }) {
 
-    // PROFILE DATA
+    // PROFILE STATE
     const [profile, setProfile] = useState(null);
 
-    // EDITABLE FORM STATE
     const [name, setName] = useState('');
 
     // REQUEST STATES
     const [loading, setLoading] = useState(true);
+
     const [saving, setSaving] = useState(false);
+
+    const [passwordSaving, setPasswordSaving] =
+        useState(false);
+
     const [loadError, setLoadError] = useState('');
+
     const [retryVersion, setRetryVersion] = useState(0);
 
     // NOTIFICATIONS
@@ -81,10 +89,11 @@ function ProfileSettings({ onBack, onLogout }) {
     const [actionError, setActionError] =
         useState('');
 
-    // PREVENT DUPLICATE SUBMISSIONS
     const saveLock = useRef(false);
 
-    // FETCH PROFILE FROM BACKEND
+    const busy = saving || passwordSaving;
+
+    // FETCH PROFILE
     useEffect(() => {
 
         let active = true;
@@ -100,7 +109,9 @@ function ProfileSettings({ onBack, onLogout }) {
                 if (!active) return;
 
                 setProfile(data);
+
                 setName(data.name);
+
                 setLoadError('');
 
             } catch (err) {
@@ -129,27 +140,30 @@ function ProfileSettings({ onBack, onLogout }) {
 
     }, [retryVersion]);
 
-    // RETRY PROFILE LOADING
+    // RETRY
     function handleRetry() {
 
         setLoading(true);
+
         setLoadError('');
 
         setRetryVersion(previous => previous + 1);
     }
 
-    // DETECT UNSAVED CHANGES
+    // DETECT PROFILE CHANGES
     const hasChanges =
         profile !== null &&
-        name.trim() !== profile.name;
+        name !== profile.name;
 
-    // RESET FORM
+    // RESET PROFILE FORM
     function handleReset() {
 
-        if (!profile || saving) return;
+        if (!profile || busy) return;
 
         setName(profile.name);
+
         setActionError('');
+
         setSuccessMessage('');
     }
 
@@ -159,23 +173,25 @@ function ProfileSettings({ onBack, onLogout }) {
         event.preventDefault();
 
         if (
-            saving ||
+            busy ||
             saveLock.current ||
             !profile ||
             !hasChanges
         ) {
+
             return;
         }
 
         setActionError('');
+
         setSuccessMessage('');
 
         const updatedName = name.trim();
 
-        // VALIDATION
         if (!updatedName) {
 
             setActionError('Name cannot be empty');
+
             return;
         }
 
@@ -188,7 +204,15 @@ function ProfileSettings({ onBack, onLogout }) {
             return;
         }
 
+        if (updatedName === profile.name) {
+
+            setName(profile.name);
+
+            return;
+        }
+
         saveLock.current = true;
+
         setSaving(true);
 
         try {
@@ -201,6 +225,7 @@ function ProfileSettings({ onBack, onLogout }) {
                 readProfile(response);
 
             setProfile(updatedProfile);
+
             setName(updatedProfile.name);
 
             setSuccessMessage(
@@ -217,8 +242,15 @@ function ProfileSettings({ onBack, onLogout }) {
         } finally {
 
             saveLock.current = false;
+
             setSaving(false);
         }
+    }
+
+    // PASSWORD CHANGE SUCCESS
+    function handlePasswordChanged(message) {
+
+        onLogout(message);
     }
 
     return (
@@ -242,40 +274,44 @@ function ProfileSettings({ onBack, onLogout }) {
                         type="button"
                         className="profile-back"
                         onClick={onBack}
-                        disabled={saving}
+                        disabled={busy}
                     >
+
                         <ArrowLeft
                             size={19}
                             aria-hidden="true"
                         />
 
                         Back to Dashboard
+
                     </button>
 
                     <button
                         type="button"
                         className="profile-logout"
-                        onClick={onLogout}
-                        disabled={saving}
+                        onClick={() => onLogout()}
+                        disabled={busy}
                     >
+
                         <LogOut
                             size={18}
                             aria-hidden="true"
                         />
 
                         Logout
+
                     </button>
 
                 </div>
 
-                {/* PAGE HEADER */}
+                {/* HEADER */}
                 <header className="profile-header">
 
                     <h1>Account Settings</h1>
 
                     <p>
                         Manage your personal information
-                        and account details.
+                        and account security.
                     </p>
 
                 </header>
@@ -287,6 +323,7 @@ function ProfileSettings({ onBack, onLogout }) {
                         className="profile-card profile-state"
                         role="status"
                     >
+
                         <LoaderCircle
                             size={35}
                             className="profile-spinner"
@@ -308,12 +345,14 @@ function ProfileSettings({ onBack, onLogout }) {
                             className="profile-primary-button"
                             onClick={handleRetry}
                         >
+
                             <RotateCcw
                                 size={18}
                                 aria-hidden="true"
                             />
 
                             Try Again
+
                         </button>
 
                     </div>
@@ -322,17 +361,18 @@ function ProfileSettings({ onBack, onLogout }) {
 
                     <>
 
-                        {/* PERSONAL INFORMATION CARD */}
+                        {/* PERSONAL INFORMATION */}
                         <section className="profile-card">
 
-                            {/* PROFILE SUMMARY */}
                             <div className="profile-summary">
 
                                 <div
                                     className="profile-avatar"
                                     aria-hidden="true"
                                 >
+
                                     {getInitials(profile.name)}
+
                                 </div>
 
                                 <div className="profile-identity">
@@ -348,6 +388,7 @@ function ProfileSettings({ onBack, onLogout }) {
                                                 : 'account-disabled'
                                         }`}
                                     >
+
                                         <CircleCheck
                                             size={15}
                                             aria-hidden="true"
@@ -355,14 +396,16 @@ function ProfileSettings({ onBack, onLogout }) {
 
                                         {profile.enabled
                                             ? 'Active account'
-                                            : 'Disabled account'}
+                                            : 'Disabled account'
+                                        }
+
                                     </span>
 
                                 </div>
 
                             </div>
 
-                            {/* EDIT PROFILE FORM */}
+                            {/* PROFILE FORM */}
                             <form
                                 className="profile-form"
                                 onSubmit={handleSave}
@@ -379,7 +422,7 @@ function ProfileSettings({ onBack, onLogout }) {
 
                                 </h2>
 
-                                {/* FULL NAME */}
+                                {/* NAME */}
                                 <div className="profile-field">
 
                                     <label htmlFor="profileName">
@@ -403,7 +446,7 @@ function ProfileSettings({ onBack, onLogout }) {
                                             placeholder="Enter your full name"
                                             maxLength={100}
                                             autoComplete="name"
-                                            disabled={saving}
+                                            disabled={busy}
                                             required
                                         />
 
@@ -455,29 +498,33 @@ function ProfileSettings({ onBack, onLogout }) {
                                 <div className="profile-form-actions">
 
                                     {hasChanges && (
+
                                         <span className="unsaved-indicator">
                                             Unsaved changes
                                         </span>
+
                                     )}
 
                                     <button
                                         type="button"
                                         className="profile-secondary-button"
                                         onClick={handleReset}
-                                        disabled={!hasChanges || saving}
+                                        disabled={!hasChanges || busy}
                                     >
+
                                         <RotateCcw
                                             size={17}
                                             aria-hidden="true"
                                         />
 
                                         Reset
+
                                     </button>
 
                                     <button
                                         type="submit"
                                         className="profile-primary-button"
-                                        disabled={!hasChanges || saving}
+                                        disabled={!hasChanges || busy}
                                     >
 
                                         {saving
@@ -494,7 +541,8 @@ function ProfileSettings({ onBack, onLogout }) {
 
                                         {saving
                                             ? 'Saving...'
-                                            : 'Save Changes'}
+                                            : 'Save Changes'
+                                        }
 
                                     </button>
 
@@ -518,13 +566,16 @@ function ProfileSettings({ onBack, onLogout }) {
 
                             </h2>
 
+                            {/* ACCOUNT ROLE */}
                             <div className="profile-security-row">
 
                                 <div className="security-icon">
+
                                     <ShieldCheck
                                         size={22}
                                         aria-hidden="true"
                                     />
+
                                 </div>
 
                                 <div className="security-details">
@@ -543,27 +594,12 @@ function ProfileSettings({ onBack, onLogout }) {
 
                             </div>
 
-                            <div className="profile-security-row">
-
-                                <div className="security-icon">
-                                    <Lock
-                                        size={21}
-                                        aria-hidden="true"
-                                    />
-                                </div>
-
-                                <div className="security-details">
-
-                                    <h3>Password</h3>
-
-                                    <p>
-                                        Change password functionality
-                                        is not yet available.
-                                    </p>
-
-                                </div>
-
-                            </div>
+                            {/* CHANGE PASSWORD COMPONENT */}
+                            <ChangePassword
+                                onSuccess={handlePasswordChanged}
+                                onBusyChange={setPasswordSaving}
+                                disabled={saving || hasChanges}
+                            />
 
                         </section>
 

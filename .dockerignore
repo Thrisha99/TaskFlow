@@ -1,0 +1,10 @@
+# Exclude everything
+**
+
+# Include Dockerfile
+!Dockerfile
+
+# Include executable JAR
+!target/
+target/*
+!target/taskflow-backend-0.0.1-SNAPSHOT.jar

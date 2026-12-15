@@ -1,9 +1,19 @@
 import { useState, useEffect } from 'react';
 
 import {
+    Routes,
+    Route,
+    Navigate,
+    Link,
+    useNavigate,
+    useLocation
+} from 'react-router';
+
+import {
     Sun,
     Moon,
-    Settings
+    Settings,
+    AlertCircle
 } from 'lucide-react';
 
 import Dashboard from './components/Dashboard';
@@ -19,12 +29,19 @@ import './Theme.css';
 const TOKEN_KEY = 'taskflow_token';
 const THEME_KEY = 'taskflow_theme';
 
-// GET SAVED THEME
+// ========================================
+// THEME MANAGEMENT
+// ========================================
+
 function getInitialTheme() {
 
-    const savedTheme = localStorage.getItem(THEME_KEY);
+    const savedTheme =
+        localStorage.getItem(THEME_KEY);
 
-    if (savedTheme === 'light' || savedTheme === 'dark') {
+    if (
+        savedTheme === 'light' ||
+        savedTheme === 'dark'
+    ) {
         return savedTheme;
     }
 
@@ -35,8 +52,13 @@ function getInitialTheme() {
         : 'light';
 }
 
-// EXTRACT JWT EXPIRATION
+// ========================================
+// JWT EXPIRATION
+// ========================================
+
 function getTokenExpiration(token) {
+
+    if (!token) return 0;
 
     try {
 
@@ -50,7 +72,8 @@ function getTokenExpiration(token) {
             .replace(/-/g, '+')
             .replace(/_/g, '/');
 
-        const payload = JSON.parse(atob(base64));
+        const payload =
+            JSON.parse(atob(base64));
 
         if (typeof payload.exp !== 'number') {
             return 0;
@@ -68,7 +91,54 @@ function getTokenExpiration(token) {
     }
 }
 
-// THEME SWITCHER
+// ========================================
+// PROTECTED ROUTE
+// ========================================
+
+function ProtectedRoute({
+    authenticated,
+    children
+}) {
+
+    if (!authenticated) {
+
+        return (
+            <Navigate
+                to="/login"
+                replace
+            />
+        );
+    }
+
+    return children;
+}
+
+// ========================================
+// GUEST ROUTE
+// ========================================
+
+function GuestRoute({
+    authenticated,
+    children
+}) {
+
+    if (authenticated) {
+
+        return (
+            <Navigate
+                to="/dashboard"
+                replace
+            />
+        );
+    }
+
+    return children;
+}
+
+// ========================================
+// THEME TOGGLE
+// ========================================
+
 function ThemeToggle({ theme, onToggle }) {
 
     const isDark = theme === 'dark';
@@ -93,7 +163,8 @@ function ThemeToggle({ theme, onToggle }) {
 
             {isDark
                 ? <Sun size={21} aria-hidden="true" />
-                : <Moon size={21} aria-hidden="true" />}
+                : <Moon size={21} aria-hidden="true" />
+            }
 
             <span>
                 {isDark ? 'Light mode' : 'Dark mode'}
@@ -103,27 +174,104 @@ function ThemeToggle({ theme, onToggle }) {
     );
 }
 
+// ========================================
+// 404 NOT FOUND PAGE
+// ========================================
+
+function NotFound({ authenticated }) {
+
+    return (
+
+        <div className="auth-page">
+
+            <div
+                className="auth-card"
+                style={{ textAlign: 'center' }}
+            >
+
+                <AlertCircle
+                    size={52}
+                    color="var(--primary)"
+                    aria-hidden="true"
+                />
+
+                <h1
+                    style={{
+                        fontSize: '64px',
+                        margin: '15px 0',
+                        color: 'var(--text-primary)'
+                    }}
+                >
+                    404
+                </h1>
+
+                <h2 className="auth-heading">
+                    Page Not Found
+                </h2>
+
+                <p className="auth-subtitle">
+                    The page you are looking for
+                    does not exist.
+                </p>
+
+                <Link
+                    to={
+                        authenticated
+                            ? '/dashboard'
+                            : '/login'
+                    }
+                    className="auth-button"
+                    style={{
+                        display: 'block',
+                        textDecoration: 'none',
+                        textAlign: 'center',
+                        marginTop: '25px'
+                    }}
+                >
+
+                    {authenticated
+                        ? 'Back to Dashboard'
+                        : 'Back to Login'}
+
+                </Link>
+
+            </div>
+
+        </div>
+    );
+}
+
+// ========================================
 // MAIN APPLICATION
+// ========================================
+
 function App() {
+
+    const navigate = useNavigate();
+
+    const location = useLocation();
 
     // AUTHENTICATION STATE
     const [token, setToken] = useState(
         () => localStorage.getItem(TOKEN_KEY)
     );
 
-    const [authPage, setAuthPage] = useState('login');
-
     const [sessionMessage, setSessionMessage] =
         useState('');
 
-    // AUTHENTICATED PAGE NAVIGATION
-    const [currentPage, setCurrentPage] =
-        useState('dashboard');
+    // THEME STATE
+    const [theme, setTheme] =
+        useState(getInitialTheme);
 
-    // THEME
-    const [theme, setTheme] = useState(getInitialTheme);
+    // LOCAL AUTHENTICATION CHECK
+    const authenticated =
+        Boolean(token) &&
+        getTokenExpiration(token) > Date.now();
 
-    // SAVE THEME PREFERENCE
+    // ========================================
+    // THEME PERSISTENCE
+    // ========================================
+
     useEffect(() => {
 
         localStorage.setItem(THEME_KEY, theme);
@@ -133,21 +281,33 @@ function App() {
     function toggleTheme() {
 
         setTheme(previous =>
-            previous === 'light' ? 'dark' : 'light'
+            previous === 'light'
+                ? 'dark'
+                : 'light'
         );
     }
 
-    // SESSION EXPIRATION AND TAB SYNCHRONIZATION
+    // ========================================
+    // SESSION EVENTS AND TAB SYNCHRONIZATION
+    // ========================================
+
     useEffect(() => {
 
         function handleSessionExpired() {
 
+            const storedToken =
+                localStorage.getItem(TOKEN_KEY);
+
+            // IGNORE STALE SESSION EVENTS
+            // IF ANOTHER ACCOUNT HAS LOGGED IN
+            if (storedToken) {
+                return;
+            }
+
             setToken(null);
-            setAuthPage('login');
-            setCurrentPage('dashboard');
 
             setSessionMessage(
-                'Your session has expired. Please sign in again.'
+                'Your session has expired or is no longer valid. Please sign in again.'
             );
         }
 
@@ -157,6 +317,7 @@ function App() {
             if (event.key === THEME_KEY) {
 
                 setTheme(getInitialTheme());
+
                 return;
             }
 
@@ -168,9 +329,11 @@ function App() {
             }
 
             if (event.key === null) {
+
                 setTheme(getInitialTheme());
             }
 
+            // SYNCHRONIZE AUTHENTICATION
             const currentToken =
                 localStorage.getItem(TOKEN_KEY);
 
@@ -179,8 +342,6 @@ function App() {
             }
 
             setToken(currentToken);
-            setAuthPage('login');
-            setCurrentPage('dashboard');
 
             if (!currentToken && token) {
 
@@ -219,12 +380,16 @@ function App() {
 
     }, [token]);
 
+    // ========================================
     // AUTOMATIC JWT EXPIRATION
+    // ========================================
+
     useEffect(() => {
 
         if (!token) return;
 
-        const expirationTime = getTokenExpiration(token);
+        const expirationTime =
+            getTokenExpiration(token);
 
         let timeoutId;
 
@@ -232,7 +397,10 @@ function App() {
 
             window.clearTimeout(timeoutId);
 
-            if (localStorage.getItem(TOKEN_KEY) !== token) {
+            if (
+                localStorage.getItem(TOKEN_KEY)
+                    !== token
+            ) {
                 return;
             }
 
@@ -244,8 +412,6 @@ function App() {
                 localStorage.removeItem(TOKEN_KEY);
 
                 setToken(null);
-                setAuthPage('login');
-                setCurrentPage('dashboard');
 
                 setSessionMessage(
                     'Your session has expired. Please sign in again.'
@@ -255,8 +421,13 @@ function App() {
             }
 
             timeoutId = window.setTimeout(
+
                 checkExpiration,
-                Math.min(remainingTime, 2147483647)
+
+                Math.min(
+                    remainingTime,
+                    2147483647
+                )
             );
         }
 
@@ -289,88 +460,49 @@ function App() {
 
     }, [token]);
 
+    // ========================================
     // LOGIN
+    // ========================================
+
     function handleLogin(newToken) {
 
-        localStorage.setItem(TOKEN_KEY, newToken);
+        localStorage.setItem(
+            TOKEN_KEY,
+            newToken
+        );
 
         setSessionMessage('');
-        setCurrentPage('dashboard');
+
         setToken(newToken);
+
+        // GuestRoute redirects to dashboard.
     }
 
+    // ========================================
     // LOGOUT
-    function handleLogout() {
+    // ========================================
+
+    function handleLogout(message = '') {
 
         localStorage.removeItem(TOKEN_KEY);
 
         setToken(null);
-        setAuthPage('login');
-        setCurrentPage('dashboard');
-        setSessionMessage('');
-    }
 
-    // SELECT APPLICATION PAGE
-    let content;
-
-    if (token) {
-
-        if (currentPage === 'profile') {
-
-            content = (
-
-                <ProfileSettings
-                    key={token}
-                    onBack={() =>
-                        setCurrentPage('dashboard')
-                    }
-                    onLogout={handleLogout}
-                />
-
-            );
-
-        } else {
-
-            content = (
-
-                <Dashboard
-                    key={token}
-                    onLogout={handleLogout}
-                />
-
-            );
-        }
-
-    } else if (authPage === 'register') {
-
-        content = (
-
-            <Register
-                onSwitchToLogin={() =>
-                    setAuthPage('login')
-                }
-            />
-
+        setSessionMessage(
+            typeof message === 'string'
+                ? message
+                : ''
         );
 
-    } else {
-
-        content = (
-
-            <Login
-                onLogin={handleLogin}
-                sessionMessage={sessionMessage}
-                onSwitchToRegister={() => {
-
-                    setSessionMessage('');
-                    setAuthPage('register');
-                }}
-            />
-
-        );
+        navigate('/login', {
+            replace: true
+        });
     }
 
-    // APPLICATION LAYOUT
+    // ========================================
+    // APPLICATION ROUTES
+    // ========================================
+
     return (
 
         <div
@@ -378,16 +510,155 @@ function App() {
             data-theme={theme}
         >
 
-            {content}
+            <Routes>
+
+                {/* ROOT URL */}
+                <Route
+                    path="/"
+                    element={
+
+                        <Navigate
+                            to={
+                                authenticated
+                                    ? '/dashboard'
+                                    : '/login'
+                            }
+                            replace
+                        />
+
+                    }
+                />
+
+                {/* LOGIN PAGE */}
+                <Route
+                    path="/login"
+                    element={
+
+                        <GuestRoute
+                            authenticated={authenticated}
+                        >
+
+                            <Login
+                                onLogin={handleLogin}
+                                sessionMessage={sessionMessage}
+                                onSwitchToRegister={() => {
+
+                                    setSessionMessage('');
+
+                                    navigate('/register');
+                                }}
+                            />
+
+                        </GuestRoute>
+
+                    }
+                />
+
+                {/* REGISTER PAGE */}
+                <Route
+                    path="/register"
+                    element={
+
+                        <GuestRoute
+                            authenticated={authenticated}
+                        >
+
+                            <Register
+                                onSwitchToLogin={() =>
+                                    navigate('/login')
+                                }
+                            />
+
+                        </GuestRoute>
+
+                    }
+                />
+
+                {/* PROTECTED DASHBOARD */}
+                <Route
+                    path="/dashboard"
+                    element={
+
+                        <ProtectedRoute
+                            authenticated={authenticated}
+                        >
+
+                            <Dashboard
+                                key={token}
+                                onLogout={() =>
+                                    handleLogout()
+                                }
+                            />
+
+                        </ProtectedRoute>
+
+                    }
+                />
+
+                {/* TASKS URL */}
+                <Route
+                    path="/tasks"
+                    element={
+
+                        <ProtectedRoute
+                            authenticated={authenticated}
+                        >
+
+                            <Navigate
+                                to="/dashboard"
+                                replace
+                            />
+
+                        </ProtectedRoute>
+
+                    }
+                />
+
+                {/* PROTECTED ACCOUNT SETTINGS */}
+                <Route
+                    path="/settings"
+                    element={
+
+                        <ProtectedRoute
+                            authenticated={authenticated}
+                        >
+
+                            <ProfileSettings
+                                key={token}
+                                onBack={() =>
+                                    navigate('/dashboard')
+                                }
+                                onLogout={handleLogout}
+                            />
+
+                        </ProtectedRoute>
+
+                    }
+                />
+
+                {/* UNKNOWN URL */}
+                <Route
+                    path="*"
+                    element={
+
+                        <NotFound
+                            authenticated={authenticated}
+                        />
+
+                    }
+                />
+
+            </Routes>
 
             {/* ACCOUNT SETTINGS BUTTON */}
-            {token && currentPage === 'dashboard' && (
+            {authenticated &&
+                location.pathname === '/dashboard' && (
 
                 <button
                     type="button"
                     className="theme-toggle account-launcher"
                     onClick={() =>
-                        setCurrentPage('profile')
+                        navigate('/settings')
                     }
                     aria-label="Open account settings"
                     title="Account Settings"
@@ -404,7 +675,7 @@ function App() {
 
             )}
 
-            {/* GLOBAL THEME SWITCHER */}
+            {/* GLOBAL THEME TOGGLE */}
             <ThemeToggle
                 theme={theme}
                 onToggle={toggleTheme}

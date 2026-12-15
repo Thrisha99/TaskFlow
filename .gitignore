@@ -64,3 +64,17 @@ logs/
 # Build output
 
 target/
+# TaskFlow full-stack exclusions
+**/.env
+**/.env.local
+**/.env.*.local
+
+**/node_modules/
+**/target/
+**/dist/
+**/coverage/
+**/logs/
+**/*.log
+**/backups/
+**/statistics-backup-*/
+

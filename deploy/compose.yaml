@@ -1,0 +1,79 @@
+name: taskflow
+
+services:
+
+  db:
+    image: mysql:8.0.45
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Required}
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_DATABASE: taskflow
+      TASKFLOW_DB_PASSWORD: ${TASKFLOW_DB_PASSWORD:?Required}
+      TASKFLOW_FLYWAY_PASSWORD: ${TASKFLOW_FLYWAY_PASSWORD:?Required}
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d:ro
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'MYSQL_PWD="$$TASKFLOW_DB_PASSWORD" mysql --protocol=TCP -h 127.0.0.1 -u taskflow_app -D taskflow -e "SELECT 1" >/dev/null'
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 40s
+
+    networks:
+      - database-network
+
+  backend:
+    image: taskflow-backend:1.0
+
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: "8080"
+
+      DB_URL: jdbc:mysql://db:3306/taskflow
+      DB_USERNAME: taskflow_app
+      DB_PASSWORD: ${TASKFLOW_DB_PASSWORD:?Required}
+
+      FLYWAY_USERNAME: taskflow_migrator
+      FLYWAY_PASSWORD: ${TASKFLOW_FLYWAY_PASSWORD:?Required}
+
+      JWT_SECRET: ${TASKFLOW_JWT_SECRET:?Required}
+      JWT_EXPIRATION: "900000"
+
+      CORS_ALLOWED_ORIGINS: "http://localhost:8081,http://127.0.0.1:8081"
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    networks:
+      - database-network
+      - application-network
+
+  frontend:
+    image: taskflow-frontend:1.0
+
+    ports:
+      - "127.0.0.1:8081:80"
+
+    depends_on:
+      backend:
+        condition: service_started
+
+    networks:
+      - application-network
+
+volumes:
+  mysql_data:
+
+networks:
+  application-network:
+    driver: bridge
+
+  database-network:
+    driver: bridge
