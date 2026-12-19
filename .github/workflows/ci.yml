@@ -1,4 +1,4 @@
-name: TaskFlow Continuous Integration
+name: TaskFlow CI and Container Publishing
 
 on:
   push:
@@ -46,16 +46,36 @@ jobs:
 
       - name: Build backend and run tests
         env:
-          JWT_SECRET: VGhpc0lzQVN1ZmZpY2llbnRseUxvbmdUZXN0U2VjcmV0S2V5Rm9ySldU
+          JWT_SECRET: VGhpc0lzQVN1ZmZpY2llbnRleUxvbmdUZXN0U2VjcmV0S2V5Rm9ySldU
         run: bash ./mvnw -B -ntp clean verify
 
       - name: Build backend Docker image
-        run: docker build -t taskflow-backend:ci .
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -t taskflow-backend:ci .
 
       - name: Verify backend Docker image
         run: |
           docker image inspect taskflow-backend:ci --format '{{.Id}}'
           docker run --rm --entrypoint java taskflow-backend:ci -version
+
+      - name: Export backend image
+        if: github.ref == 'refs/heads/Thrisha'
+        run: |
+          docker save taskflow-backend:ci |
+            gzip -1 > "$RUNNER_TEMP/taskflow-backend.tar.gz"
+
+      - name: Upload backend image artifact
+        if: github.ref == 'refs/heads/Thrisha'
+        uses: actions/upload-artifact@v7
+        with:
+          name: taskflow-backend-image
+          path: ${{ runner.temp }}/taskflow-backend.tar.gz
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
 
   frontend:
 
@@ -96,9 +116,88 @@ jobs:
         run: npm run build
 
       - name: Build frontend Docker image
-        run: docker build -t taskflow-frontend:ci .
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -t taskflow-frontend:ci .
 
       - name: Verify frontend Docker image
         run: |
           docker image inspect taskflow-frontend:ci --format '{{.Id}}'
           docker run --rm --entrypoint nginx taskflow-frontend:ci -v
+
+      - name: Export frontend image
+        if: github.ref == 'refs/heads/Thrisha'
+        run: |
+          docker save taskflow-frontend:ci |
+            gzip -1 > "$RUNNER_TEMP/taskflow-frontend.tar.gz"
+
+      - name: Upload frontend image artifact
+        if: github.ref == 'refs/heads/Thrisha'
+        uses: actions/upload-artifact@v7
+        with:
+          name: taskflow-frontend-image
+          path: ${{ runner.temp }}/taskflow-frontend.tar.gz
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
+  publish:
+
+    name: Publish Docker Images to GHCR
+
+    needs:
+      - backend
+      - frontend
+
+    if: github.ref == 'refs/heads/Thrisha'
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+
+      - name: Download image artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: taskflow-*-image
+          path: ${{ runner.temp }}/taskflow-images
+          merge-multiple: true
+
+      - name: Load Docker images
+        run: |
+          docker load -i "$RUNNER_TEMP/taskflow-images/taskflow-backend.tar.gz"
+          docker load -i "$RUNNER_TEMP/taskflow-images/taskflow-frontend.tar.gz"
+
+      - name: Login to GitHub Container Registry
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" |
+            docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Tag and publish Docker images
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+
+          BACKEND="ghcr.io/$OWNER/taskflow-backend:$GITHUB_SHA"
+          FRONTEND="ghcr.io/$OWNER/taskflow-frontend:$GITHUB_SHA"
+
+          docker tag taskflow-backend:ci "$BACKEND"
+          docker tag taskflow-frontend:ci "$FRONTEND"
+
+          docker push "$BACKEND"
+          docker push "$FRONTEND"
+
+          echo "Backend image: $BACKEND"
+          echo "Frontend image: $FRONTEND"
+
+      - name: Logout from GHCR
+        if: always()
+        run: docker logout ghcr.io
