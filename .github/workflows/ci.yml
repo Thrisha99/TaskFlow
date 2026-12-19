@@ -192,8 +192,8 @@ jobs:
           docker tag taskflow-backend:ci "$BACKEND"
           docker tag taskflow-frontend:ci "$FRONTEND"
 
-          docker push "$BACKEND"
-          docker push "$FRONTEND"
+          docker push --platform linux/amd64 "$BACKEND"
+          docker push --platform linux/amd64 "$FRONTEND"
 
           echo "Backend image: $BACKEND"
           echo "Frontend image: $FRONTEND"
