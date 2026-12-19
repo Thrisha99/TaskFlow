@@ -22,7 +22,7 @@ jobs:
 
     runs-on: ubuntu-latest
 
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
 
@@ -49,13 +49,21 @@ jobs:
           JWT_SECRET: VGhpc0lzQVN1ZmZpY2llbnRseUxvbmdUZXN0U2VjcmV0S2V5Rm9ySldU
         run: bash ./mvnw -B -ntp clean verify
 
+      - name: Build backend Docker image
+        run: docker build -t taskflow-backend:ci .
+
+      - name: Verify backend Docker image
+        run: |
+          docker image inspect taskflow-backend:ci --format '{{.Id}}'
+          docker run --rm --entrypoint java taskflow-backend:ci -version
+
   frontend:
 
     name: Frontend Build and Tests
 
     runs-on: ubuntu-latest
 
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     defaults:
       run:
@@ -86,3 +94,11 @@ jobs:
 
       - name: Build frontend
         run: npm run build
+
+      - name: Build frontend Docker image
+        run: docker build -t taskflow-frontend:ci .
+
+      - name: Verify frontend Docker image
+        run: |
+          docker image inspect taskflow-frontend:ci --format '{{.Id}}'
+          docker run --rm --entrypoint nginx taskflow-frontend:ci -v
