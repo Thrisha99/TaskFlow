@@ -1136,8 +1136,7 @@ function Dashboard({ onLogout }) {
                     />
 
                 </section>
-                <TaskAnalytics stats={stats} />
-
+                
                 {statsError && (
                     <div className="task-error" role="alert">
 
