@@ -54,20 +54,48 @@ Note: The first API request may take longer because the backend can scale to zer
 
 ## System Architecture
 
+### Cloud Deployment Architecture
+
+```mermaid
+flowchart TD
+    U[User Browser] -->|HTTPS| F[Azure Static Web Apps - React]
+    U -->|HTTPS REST API and JWT| B[Azure Container Apps - Spring Boot]
+    B -->|JDBC and TLS| D[(Azure Database for MySQL)]
+
+    G[GitHub Repository] --> CI[GitHub Actions]
+    CI --> T[Automated Tests and Builds]
+    T -->|Frontend Deployment| F
+    T --> R[GitHub Container Registry]
+    R -->|Manual Image Deployment| B
+```
+
+### Local Docker Architecture
+
 ```mermaid
 flowchart TD
     A[User Browser] --> B[React and Nginx]
     B --> C[Spring Boot REST API]
-    C --> D[MySQL Database]
+    C --> D[(MySQL Database)]
     D --> E[Persistent Docker Volume]
 ```
 
-Nginx serves the React production build and forwards API requests
-to Spring Boot. The backend handles authentication, business logic
-and database access.
+### Cloud Security
 
-The database is isolated from direct frontend access through
-separate Docker networks.
+- HTTPS communication between frontend and backend
+- JWT authentication and BCrypt password hashing
+- Restricted database firewall rules
+- TLS certificate and hostname verification
+- Separate application and database migration accounts
+- Azure Container Apps secret references
+- CORS restricted to the deployed frontend origin
+
+### Deployment Strategy
+
+- Automated testing and Docker image publishing using GitHub Actions
+- Automatic frontend deployment to Azure Static Web Apps
+- Backend deployment using versioned container images
+- Scale-to-zero backend configuration to reduce idle resource consumption
+- Azure Cost Management budget alerts for monitoring expenditure
 
 ## Project Structure
 
