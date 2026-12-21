@@ -5,6 +5,23 @@ React, Java Spring Boot, MySQL and Docker.
 
 TaskFlow helps users organize tasks, manage priorities, track progress
 and improve personal productivity through an interactive dashboard.
+## Live Demo
+
+**[Launch TaskFlow](https://happy-ground-0cabc6200.4.azurestaticapps.net)**
+
+Create an account to explore the application.
+
+TaskFlow is deployed on Microsoft Azure using:
+
+- Azure Static Web Apps — React frontend
+- Azure Container Apps — Spring Boot REST API
+- Azure Database for MySQL — persistent database
+- GitHub Actions — automated testing, image publishing and frontend deployment
+- GitHub Container Registry — Docker image storage
+
+All production communication uses HTTPS or TLS.
+
+Note: The first API request may take longer because the backend can scale to zero.
 
 ## Features
 
@@ -249,6 +266,7 @@ GitHub: https://github.com/Thrisha99
 
 ## Project Status
 
-Version 1.0 — Developed, tested and containerized locally.
+Version 1.0 — Developed, tested, containerized and deployed on Microsoft Azure.
 
-Public cloud deployment is in progress.
+The application is publicly accessible through the live demo.
+
