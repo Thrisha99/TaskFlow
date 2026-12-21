@@ -38,6 +38,33 @@ Note: The first API request may take longer because the backend can scale to zer
 - User-specific data isolation
 - Session expiration and token revocation
 
+  ## Application Screenshots
+
+### Productivity Dashboard
+
+![Dashboard](./docs/screenshots/dashboard.png)
+
+### Login and Task Management
+
+| Login | My Tasks |
+|---|---|
+| ![Login](./docs/screenshots/login.png) | ![Tasks](./docs/screenshots/tasks.png) |
+
+### Kanban Board
+
+![Kanban Board](./docs/screenshots/kanbanBoard.png)
+
+### Task Status Management
+
+| Pending | In Progress | Completed |
+|---|---|---|
+| ![Pending](./docs/screenshots/pending.png) | ![In Progress](./docs/screenshots/inProgress.png) | ![Completed](./docs/screenshots/completed.png) |
+
+### Light Mode
+
+![Light Mode](./docs/screenshots/LightMode.png)
+
+
 ## Technology Stack
 
 | Layer | Technologies |
