@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /tasks
+
+Sitemap: https://happy-ground-0cabc6200.4.azurestaticapps.net/sitemap.xml
