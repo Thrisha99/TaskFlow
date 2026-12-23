@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-
+import LandingPage from './components/LandingPage';
 import {
     Routes,
     Route,
@@ -513,21 +513,14 @@ function App() {
             <Routes>
 
                 {/* ROOT URL */}
-                <Route
-                    path="/"
-                    element={
-
-                        <Navigate
-                            to={
-                                authenticated
-                                    ? '/dashboard'
-                                    : '/login'
-                            }
-                            replace
-                        />
-
-                    }
-                />
+<Route
+    path="/"
+    element={
+        authenticated
+            ? <Navigate to="/dashboard" replace />
+            : <LandingPage />
+    }
+/>
 
                 {/* LOGIN PAGE */}
                 <Route
